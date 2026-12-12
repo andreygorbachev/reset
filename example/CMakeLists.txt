@@ -11,6 +11,7 @@ add_subdirectory(PolSTR)
 add_subdirectory(SELIC)
 add_subdirectory(F-TIIE)
 add_subdirectory(ZARONIA)
+add_subdirectory(AONIA)
 add_subdirectory(US-CPI)
 add_subdirectory(step_round)
 
