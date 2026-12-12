@@ -143,7 +143,8 @@ int main()
 	// - before 20 December 2021 we compute the TRI from the start (4 January 2011 = 100), without rounding between the steps,
 	//   as the published TRI was only the unrounded TRI rounded to 6 decimal places, and was not used for the next Business Day
 	//   (e.g. from the published TRI for 5 October 2020 the next Business Day would be 124.402643, but the published TRI for 6 October 2020 is 124.402620)
-	// - from 20 December 2021 we compute the TRI from the TRI published for the previous Business Day (as for SAION in the SARON example)
+	// - from 20 December 2021 we continue from our own TRI for 17 December 2021 (computed as above), rounding each step to 6 decimal places
+	//   (not from the published TRI, so that an error in a published TRI which was used for the next Business Day would show for all the following Business Days)
 	const auto last_not_rounded = 2021y / December / 17d; // the Business Day before 20 December 2021
 
 	const auto AONIA_total_return_index = parse_csv_fixings_AONIA_total_return_index(2011y / January / 4d, 2026y / December / 10d);
@@ -158,29 +159,20 @@ int main()
 	};
 
 	const auto AONIA_total_return_index_rounded = parse_csv_fixings_AONIA_total_return_index(last_not_rounded, 2026y / December / 10d);
-	// (starts from the previous Business Day, so that the first check is for 20 December 2021)
+	// (starts from 17 December 2021, the start of the chain with rounded steps)
 
-	// computed from the previous Business Day for each Business Day
-	// (initial_value and initial_date are set for each Business Day to the previous Business Day and its published TRI,
-	// by make_compounded_index_from_previous_business_day_check_task below)
-	constexpr auto id_rounded = index_detail{
+	// computed from 17 December 2021 for each Business Day, with each step rounded
+	const auto id_rounded = index_detail{
+		.initial_value = index(AONIA, rfd, last_not_rounded, id_not_rounded).get_value(),
+		.initial_date = last_not_rounded,
 		.step_round = 6u,
 		.final_round = 6u
 	};
 
 	const auto date = 2026y / December / 10d;
-	const auto previous_date = 2026y / December / 9d; // the previous Business Day
 
 	const auto& indx = AONIA_total_return_index[date];
 	assert(indx);
-
-	const auto& previous_indx = AONIA_total_return_index[previous_date];
-	assert(previous_indx);
-
-	// computed from the previous Business Day (as the TRI after 20 December 2021 is)
-	auto id = id_rounded;
-	id.initial_value = previous_indx->get_value();
-	id.initial_date = previous_date;
 
 	// check the latest data available in this example
 	cout
@@ -191,7 +183,7 @@ int main()
 		<< " Cash Rate Total Return Index is "
 		<< indx->get_value()
 		<< " and the same computed value is "
-		<< index(AONIA, rfd, date, id).get_value()
+		<< index(AONIA, rfd, date, id_rounded).get_value()
 		<< endl;
 
 	// look for inconsistencies in the index data
@@ -205,7 +197,7 @@ int main()
 		id_not_rounded,
 		"Cash Rate Total Return Index (before 20 December 2021)"
 	);
-	auto AONIA_total_return_index_rounded_task = make_compounded_index_from_previous_business_day_check_task(
+	auto AONIA_total_return_index_rounded_task = make_compounded_index_from_start_check_task(
 		AONIA,
 		rfd,
 		AONIA_total_return_index_rounded,
