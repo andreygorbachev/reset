@@ -21,8 +21,15 @@
 // SOFTWARE.
 
 #include <parsers.h>
+#include <checkers.h>
 
+#include <scaled_value.h>
 #include <fixings.h>
+#include <index.h>
+
+#include <actual_365_fixed.h>
+
+#include <boost/decimal.hpp>
 
 #include <chrono>
 #include <iostream>
@@ -33,6 +40,11 @@
 
 using namespace std;
 using namespace std::chrono;
+
+using namespace boost::decimal;
+using namespace boost::decimal::literals;
+
+using namespace fin_calendar;
 
 using namespace reset;
 
@@ -82,9 +94,14 @@ static auto parse_csv_fixings_AONIA() -> RateFixings
 	);
 }
 
-static auto parse_csv_fixings_AONIA_total_return_index() -> IndexFixings
+static auto parse_csv_fixings_AONIA_total_return_index(
+	const year_month_day& from,
+	const year_month_day& until
+) -> IndexFixings
 {
 	auto d = make_parser_detail();
+	d.from = from;
+	d.until = until;
 	d.skip_columns = 7u;
 
 	// "The TRI is published to six decimal places."
@@ -104,31 +121,88 @@ int main()
 {
 	const auto AONIA = parse_csv_fixings_AONIA();
 
-	const auto AONIA_total_return_index = parse_csv_fixings_AONIA_total_return_index();
+	constexpr auto rfd = rate_fixings_detail{
+		.day_count = actual_365_fixed<decimal128_t>{}
+	};
+
+	// "The TRI measures the performance of an investment earning the Cash Rate, where interest is reinvested"
+	// "The formula indicates that interest earnings are only paid and reinvested on Business Days. On non-Business Days, interest accrues
+	// at the Cash Rate of the preceding Business Day, but is not paid and reinvested until the next Business Day."
+	// "TRI_t = TRI_{t-d} x (1 + Cash Rate_{t-d} x d / (365 x 100))", where "t = a Business Day (a day that the Cash Market is open)"
+	// and "d = the number of days since the previous Business Day" (so actual/365 fixed, with the Cash Rate in per cent)
 	// "The base period for the TRI is 4 January 2011 = 100."
-	// "From 20 December 2021 the TRI for a particular Business Day will be calculated using: the value of the TRI for the previous Business Day rounded to 6 decimal places ...
-	// Prior to 20 December 2021 ... the value of the TRI for the previous Business Day rounded to floating point accuracy"
-	// (checking the TRI against AONIA is the next step)
 
-	const auto date = 2026y / December / 9d;
+	// "From 20 December 2021 the TRI for a particular Business Day will be calculated using: the value of the TRI for the previous Business Day
+	// rounded to 6 decimal places; and the Cash Rate for the previous Business Day ...
+	// Prior to 20 December 2021 the TRI for a particular Business Day will be calculated using: the value of the TRI for the previous Business Day
+	// rounded to floating point accuracy; and the Cash Rate for the previous Business Day ..."
+	// (so before 20 December 2021 we compute the TRI from the start, and from 20 December 2021 we compute it from the TRI published for the previous Business Day)
+	const auto rounded_from = 2021y / December / 20d;
+	const auto last_not_rounded = 2021y / December / 17d; // the previous Business Day
 
-	const auto& rate = AONIA[date];
-	assert(rate);
+	const auto AONIA_total_return_index = parse_csv_fixings_AONIA_total_return_index(2011y / January / 4d, 2026y / December / 10d);
+
+	const auto AONIA_total_return_index_not_rounded = parse_csv_fixings_AONIA_total_return_index(2011y / January / 4d, last_not_rounded);
+
+	constexpr auto id_not_rounded = index_detail{
+		.initial_value = 100_dl,
+		.initial_date = 2011y / January / 4d,
+		.final_round = 6u
+	};
+
+	const auto AONIA_total_return_index_rounded = parse_csv_fixings_AONIA_total_return_index(last_not_rounded, 2026y / December / 10d);
+	// (starts from the previous Business Day, so that the first check is for 20 December 2021)
+
+	constexpr auto id_rounded = index_detail{
+		.step_round = 6u,
+		.final_round = 6u
+	};
+
+	const auto date = 2026y / December / 10d;
+	const auto previous_date = 2026y / December / 9d; // the previous Business Day
 
 	const auto& indx = AONIA_total_return_index[date];
 	assert(indx);
 
+	const auto& previous_indx = AONIA_total_return_index[previous_date];
+	assert(previous_indx);
+
+	auto id = id_rounded;
+	id.initial_value = previous_indx->get_value();
+	id.initial_date = previous_date;
+
+	// check the latest data available in this example
 	cout
 		<< fixed
-		<< setprecision(AONIA.get_decimal_places())
+		<< setprecision(AONIA_total_return_index.get_decimal_places())
 		<< "For "
 		<< date
-		<< " AONIA is "
-		<< rate->get_value()
-		<< setprecision(AONIA_total_return_index.get_decimal_places())
-		<< " and the Cash Rate Total Return Index is "
+		<< " Cash Rate Total Return Index is "
 		<< indx->get_value()
+		<< " and the same computed value is "
+		<< index(AONIA, rfd, date, id).get_value()
 		<< endl;
+
+	// look for inconsistencies in the index data
+	// (5 October 2020 is reported: the published TRI is 124.402200 and the computed value is 124.402177,
+	// but the TRI for 6 October 2020 matches the computed value, so it looks like the error was only in the value published for that day -
+	// we have not found it in the RBA's quarterly Error Reports yet)
+	auto AONIA_total_return_index_not_rounded_task = make_compounded_index_from_start_check_task(
+		AONIA,
+		rfd,
+		AONIA_total_return_index_not_rounded,
+		id_not_rounded,
+		"Cash Rate Total Return Index (before 20 December 2021)"
+	);
+	auto AONIA_total_return_index_rounded_task = make_compounded_index_from_previous_business_day_check_task(
+		AONIA,
+		rfd,
+		AONIA_total_return_index_rounded,
+		id_rounded,
+		"Cash Rate Total Return Index (from 20 December 2021)"
+	);
+	AONIA_total_return_index_not_rounded_task.get();
+	AONIA_total_return_index_rounded_task.get();
 
 	return 0;
 }
