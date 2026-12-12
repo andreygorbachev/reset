@@ -56,11 +56,12 @@ using namespace reset;
 // (this aligns with the definition of Settlement Day in the RITS Regulations)."
 // "No Cash Rate will be published by the Cash Rate Administrator for those days on which the Cash Market is closed."
 // (so AONIA uses both Sydney and Melbourne calendars - a day is a holiday only if it is a holiday in both)
+// (so the AONIA data only checks the days when both Sydney and Melbourne are closed, not the days when only one of them is)
 static constexpr auto Sydney = "Australia/Sydney";
 static constexpr auto Melbourne = "Australia/Melbourne";
 
 
-// from https://www.rba.gov.au/statistics/tables/ (Statistical Table F1, "Interest Rates and Yields – Money Market", published 10 December 2026)
+// from https://www.rba.gov.au/statistics/tables/csv/f1-data.csv (Statistical Table F1, "Interest Rates and Yields – Money Market", published 10 December 2026)
 // (F1 starts on 4 January 2011, which is also the base date of the Cash Rate Total Return Index;
 // earlier Cash Rate data is in the Historical Statistical Table F1)
 
@@ -80,8 +81,10 @@ static constexpr auto make_parser_detail() -> parser_detail
 static auto parse_csv_fixings_AONIA() -> RateFixings
 {
 	auto d = make_parser_detail();
-	// in F1 the Cash Rate is dated by the Report Date (the day it applies to), and is published on the next Business Day (the Publication Date),
-	// so the Cash Rate for 10 December 2026 is not yet available
+	// in F1 the Cash Rate is dated by the Report Date (the day it applies to), not by the Publication Date (the next Business Day):
+	// the TRI is 100 on 4 January 2011 (the base period) and the TRI on 5 January 2011 is 100.013014 = 100 x (1 + 4.75 x 1 / (365 x 100)),
+	// which uses the Cash Rate on 4 January 2011 row, and the TRI formula uses "the Cash Rate for the previous Business Day"
+	// (so the Cash Rate for 10 December 2026 is not yet available, while the TRI for 10 December 2026 is)
 	d.until = 2026y / December / 9d;
 
 	// "The Cash Rate is rounded to two decimal places."
