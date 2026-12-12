@@ -47,7 +47,7 @@ namespace reset
 
 	struct average_detail // should it be called metadata?
 	{
-		term term{}; // for 30 day average, do we want it to be days{ 30 } or days{ -30 }?
+		reset::term term{}; // for 30 day average, do we want it to be days{ 30 } or days{ -30 }?
 		fin_calendar::business_day_convention business_day_convention = fin_calendar::no_adjustment{};
 		unsigned int final_round; // should rounding and truncation be int?
 	};
