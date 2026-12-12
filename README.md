@@ -19,5 +19,7 @@ Resets are expected to be setup once and read many times.
 
 [8] https://www.banxico.org.mx/markets/securities-prices-and-interes.html
 
+[9] https://www.rba.gov.au/mkt-operations/resources/cash-rate-methodology/overview.html
+
 
 The format of the inputs should match the real world, so if SONIA is quoted as 3.3333 then this is how it should be entered (as a percentage, but internally for calculation purposes it would be converted to 0.033333). If RPI is quoted as 103.3, then this is how it should be entered.
