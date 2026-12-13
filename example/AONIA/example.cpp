@@ -120,9 +120,53 @@ static auto parse_csv_fixings_AONIA_total_return_index(
 
 
 
+// SOFIA (Secured Overnight Funding Index Australia) is administered by ASX Benchmarks - from
+// https://www.asx.com.au/connectivity-and-data/information-services/benchmarks/benchmark-data/sofia:
+// "Non-publication days: Weekends, NSW public holidays and the NSW Bank Holiday (first Monday in August)."
+// (the SOFIA Methodology and Conventions (Final), version 1.0 of 25/06/2026, does not define a business day)
+// from the SOFIA Methodology and Conventions (Final):
+// "SOFIA will be published on each business day based on transactions from the prior business day, for example:
+// SOFIA with a fixing date/value date of 23 June 2026, will be published on the morning of 24 June 2026"
+// (so, as for AONIA in F1, SOFIA is dated by the day it applies to)
+
+// from the SOFIA beta spreadsheet (sofia-beta-version.xlsx on the page above, 4 January 2022 to 10 September 2026), saved as CSV
+// (beta SOFIA is test data: "The beta rate is not intended for, and ASX expressly prohibits its use for, any other purpose,
+// including as a reference, index or benchmark in financial instruments, financial contracts, or investment funds.")
+// (SOFIA is published from 28 September 2026, but only 10 days of history are available on the ASX website)
+static auto parse_csv_fixings_SOFIA() -> RateFixings
+{
+	// ToDo: the Sydney calendar does not have the NSW Bank Holiday (so 1 August 2022, 4 August 2025 and 3 August 2026, with no SOFIA, are inconsistent)
+	// also, the beta data is not consistent with the non-publication days on some days
+	// (SOFIA on 7 August 2023 and 5 August 2024, NSW Bank Holidays, and on 2 October 2023, NSW Labour Day,
+	// each from very few trades, and no SOFIA on 12 December 2022, a business day)
+	// (also, 28 July 2023 and 14 June 2024 appear twice in the beta data, with the same values)
+	const auto d = parser_detail{
+		.header_lines = 8u, // the description of the beta rate is a single cell over 4 lines
+		.from = 2022y / January / 4d,
+		.until = 2026y / September / 10d,
+		.date_format = "%d/%m/%Y",
+		.separator = ',',
+		.not_available = nullopt,
+		.skip_columns = 0u // SOFIA Overnight (%) VWAP
+	};
+
+	// the final SOFIA rate "will be rounded to four decimal places",
+	// but the beta spreadsheet shows two decimal places, which is what is saved as CSV
+	return parse_csv_fixings<RateFixings>(
+		"sofia-beta-version.csv",
+		d,
+		Sydney,
+		2u
+	);
+}
+
+
+
 int main()
 {
 	const auto AONIA = parse_csv_fixings_AONIA();
+
+	const auto SOFIA = parse_csv_fixings_SOFIA();
 
 	constexpr auto rfd = rate_fixings_detail{
 		.day_count = actual_365_fixed<decimal128_t>{}
@@ -186,10 +230,25 @@ int main()
 		<< index(AONIA, rfd, date, id_rounded).get_value()
 		<< endl;
 
+	const auto SOFIA_date = 2026y / September / 10d;
+
+	const auto& SOFIA_rate = SOFIA[SOFIA_date];
+	assert(SOFIA_rate);
+
+	cout
+		<< fixed
+		<< setprecision(SOFIA.get_decimal_places())
+		<< "For "
+		<< SOFIA_date
+		<< " SOFIA (beta) is "
+		<< SOFIA_rate->get_value()
+		<< endl;
+
 	// look for inconsistencies in the index data
 	// (5 October 2020 is reported: the published TRI is 124.402200 and the computed value is 124.402177,
-	// but the TRI for 6 October 2020 matches the computed value, so it looks like the error was only in the value published for that day -
-	// we have not found it in the RBA's quarterly Error Reports yet)
+	// so the published value looks like the computed value rounded to 4 decimal places instead of 6 (124.4022);
+	// the TRI for 6 October 2020 matches the computed value, so the error was only in the value published for that day -
+	// to be confirmed with the RBA)
 	auto AONIA_total_return_index_not_rounded_task = make_compounded_index_from_start_check_task(
 		AONIA,
 		rfd,
