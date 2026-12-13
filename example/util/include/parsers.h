@@ -82,7 +82,10 @@ inline auto _parse_date(
 {
 	auto ymd = std::chrono::year_month_day{};
 
-#ifdef _MSC_BUILD 
+// std::chrono::from_stream is in MSVC STL and libstdc++ (GCC 14), but not yet in libc++ (Apple clang on macOS),
+// so we test the feature itself (MSVC STL and libstdc++ define __cpp_lib_chrono as 201907L from C++20,
+// libc++ does not while its parsing is not implemented)
+#if defined(__cpp_lib_chrono) && __cpp_lib_chrono >= 201907L
 	std::chrono::from_stream(fs, detail.date_format.data(), ymd);
 #else
 	throw std::domain_error{ "Not implemented" };
