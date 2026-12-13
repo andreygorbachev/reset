@@ -68,8 +68,7 @@ template<typename Fixings>
 [[nodiscard]] auto parse_csv_fixings(
 	const std::filesystem::path& fileName,
 	const parser_detail& detail,
-	std::string_view calendar_name1, // a day is a business day if it is a business day in either of these calendars
-	std::string_view calendar_name2, // (so a holiday only if it is a holiday in both - this is & of calendars, as & and | of calendars work on holidays)
+	gregorian::calendar calendar, // for benchmarks which do not follow a single calendar from static_data (e.g. a combination of calendars)
 	const typename Fixings::decimal_places decimal_places
 ) -> Fixings;
 
@@ -174,7 +173,7 @@ inline auto _make_empty_calendar(const parser_detail& detail)
 
 
 template<typename Fixings>
-[[nodiscard]] auto _parse_csv_fixings(
+[[nodiscard]] auto parse_csv_fixings(
 	const std::filesystem::path& fileName,
 	const parser_detail& detail,
 	gregorian::calendar calendar,
@@ -213,30 +212,7 @@ template<typename Fixings>
 		gregorian::static_data::locate_calendar(calendar_name, detail.until) : // a copy of the calendar from static_data
 		_make_empty_calendar(detail);
 
-	return _parse_csv_fixings<Fixings>(
-		fileName,
-		detail,
-		std::move(calendar),
-		decimal_places
-	);
-}
-
-template<typename Fixings>
-[[nodiscard]] auto parse_csv_fixings(
-	const std::filesystem::path& fileName,
-	const parser_detail& detail,
-	std::string_view calendar_name1,
-	std::string_view calendar_name2,
-	const typename Fixings::decimal_places decimal_places
-) -> Fixings
-{
-	// locate_calendar returns references to the calendars in static_data (which live until the end of the program),
-	// & creates a new calendar, which is then moved into the fixings (so there is no dangling temporary)
-	auto calendar =
-		gregorian::static_data::locate_calendar(calendar_name1, detail.until) &
-		gregorian::static_data::locate_calendar(calendar_name2, detail.until);
-
-	return _parse_csv_fixings<Fixings>(
+	return parse_csv_fixings<Fixings>(
 		fileName,
 		detail,
 		std::move(calendar),

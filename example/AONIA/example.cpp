@@ -29,6 +29,9 @@
 
 #include <actual_365_fixed.h>
 
+#include <calendar.h>
+#include <static_data.h>
+
 #include <boost/decimal.hpp>
 
 #include <chrono>
@@ -55,10 +58,18 @@ using namespace reset;
 // "Business Day – a day upon which the Cash Market is open; this is a weekday on which banks generally are open for business in Sydney or Melbourne
 // (this aligns with the definition of Settlement Day in the RITS Regulations)."
 // "No Cash Rate will be published by the Cash Rate Administrator for those days on which the Cash Market is closed."
-// (so AONIA uses both Sydney and Melbourne calendars - a day is a holiday only if it is a holiday in both)
+// (so a day is a holiday only if banks are closed in both Sydney and Melbourne - this is & of calendars, as & and | of calendars work on holidays;
+// banks are closed in Sydney on NSW public holidays and on the NSW Bank Holiday, which is not a public holiday, so it has its own calendar,
+// while in Melbourne banks are closed on Victorian public holidays only)
 // (so the AONIA data only checks the days when both Sydney and Melbourne are closed, not the days when only one of them is)
-static constexpr auto Sydney = "Australia/Sydney";
-static constexpr auto Melbourne = "Australia/Melbourne";
+static auto make_AONIA_calendar(const year_month_day& asof) -> gregorian::calendar
+{
+	using gregorian::static_data::locate_calendar;
+
+	return
+		(locate_calendar("Australia/Sydney", asof) | locate_calendar("Australia/NSWBankHoliday", asof)) &
+		locate_calendar("Australia/Melbourne", asof);
+}
 
 
 // from https://www.rba.gov.au/statistics/tables/csv/f1-data.csv (Statistical Table F1, "Interest Rates and Yields – Money Market", published 10 December 2026)
@@ -91,8 +102,7 @@ static auto parse_csv_fixings_AONIA() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"f1-data.csv",
 		d,
-		Sydney,
-		Melbourne,
+		make_AONIA_calendar(d.until),
 		2u
 	);
 }
@@ -112,8 +122,7 @@ static auto parse_csv_fixings_AONIA_total_return_index(
 	return parse_csv_fixings<IndexFixings>(
 		"f1-data.csv",
 		d,
-		Sydney,
-		Melbourne,
+		make_AONIA_calendar(d.until),
 		6u
 	);
 }
@@ -128,15 +137,20 @@ static auto parse_csv_fixings_AONIA_total_return_index(
 // "SOFIA will be published on each business day based on transactions from the prior business day, for example:
 // SOFIA with a fixing date/value date of 23 June 2026, will be published on the morning of 24 June 2026"
 // (so, as for AONIA in F1, SOFIA is dated by the day it applies to)
+static auto make_SOFIA_calendar(const year_month_day& asof) -> gregorian::calendar
+{
+	using gregorian::static_data::locate_calendar;
+
+	return locate_calendar("Australia/Sydney", asof) | locate_calendar("Australia/NSWBankHoliday", asof);
+}
 
 // from the SOFIA beta spreadsheet (sofia-beta-version.xlsx on the page above, 4 January 2022 to 10 September 2026), saved as CSV
 // (beta SOFIA is test data: "The beta rate is not intended for, and ASX expressly prohibits its use for, any other purpose,
 // including as a reference, index or benchmark in financial instruments, financial contracts, or investment funds.")
 // (SOFIA is published from 28 September 2026, but only 10 days of history are available on the ASX website)
-static auto parse_csv_fixings_SOFIA() -> RateFixings
+[[maybe_unused]] static auto parse_csv_fixings_SOFIA() -> RateFixings // not used for now, see main
 {
-	// ToDo: the Sydney calendar does not have the NSW Bank Holiday (so 1 August 2022, 4 August 2025 and 3 August 2026, with no SOFIA, are inconsistent)
-	// also, the beta data is not consistent with the non-publication days on some days
+	// ToDo: the beta data is not consistent with the non-publication days on some days
 	// (SOFIA on 7 August 2023 and 5 August 2024, NSW Bank Holidays, and on 2 October 2023, NSW Labour Day,
 	// each from very few trades, and no SOFIA on 12 December 2022, a business day)
 	// (also, 28 July 2023 and 14 June 2024 appear twice in the beta data, with the same values)
@@ -155,7 +169,7 @@ static auto parse_csv_fixings_SOFIA() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"sofia-beta-version.csv",
 		d,
-		Sydney,
+		make_SOFIA_calendar(d.until),
 		2u
 	);
 }
@@ -166,7 +180,9 @@ int main()
 {
 	const auto AONIA = parse_csv_fixings_AONIA();
 
-	const auto SOFIA = parse_csv_fixings_SOFIA();
+	// ToDo: SOFIA is temporarily disabled, as the beta data is not consistent with the non-publication days on 4 days
+	// (see parse_csv_fixings_SOFIA), which makes the fixings check fail - to be confirmed with ASX
+	//const auto SOFIA = parse_csv_fixings_SOFIA();
 
 	constexpr auto rfd = rate_fixings_detail{
 		.day_count = actual_365_fixed<decimal128_t>{}
@@ -230,19 +246,19 @@ int main()
 		<< index(AONIA, rfd, date, id_rounded).get_value()
 		<< endl;
 
-	const auto SOFIA_date = 2026y / September / 10d;
+	//const auto SOFIA_date = 2026y / September / 10d;
 
-	const auto& SOFIA_rate = SOFIA[SOFIA_date];
-	assert(SOFIA_rate);
+	//const auto& SOFIA_rate = SOFIA[SOFIA_date];
+	//assert(SOFIA_rate);
 
-	cout
-		<< fixed
-		<< setprecision(SOFIA.get_decimal_places())
-		<< "For "
-		<< SOFIA_date
-		<< " SOFIA (beta) is "
-		<< SOFIA_rate->get_value()
-		<< endl;
+	//cout
+	//	<< fixed
+	//	<< setprecision(SOFIA.get_decimal_places())
+	//	<< "For "
+	//	<< SOFIA_date
+	//	<< " SOFIA (beta) is "
+	//	<< SOFIA_rate->get_value()
+	//	<< endl;
 
 	// look for inconsistencies in the index data
 	// (5 October 2020 is reported: the published TRI is 124.402200 and the computed value is 124.402177,
