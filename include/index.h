@@ -91,7 +91,11 @@ namespace reset
 
 		auto indx = static_cast<boost::decimal::decimal128_t>(id.initial_value); // or should intial_value not be a Value? (we do not need to convert it to decimal128_t if it is a Value)
 
+#if defined(__cpp_lib_ranges_zip) && __cpp_lib_ranges_zip >= 202110L
 		for (const auto& [start, end] : dates | std::views::pairwise)
+#else
+		for (const auto& [start, end] : std::views::zip(dates, dates | std::views::drop(1)))
+#endif
 			index_step_(indx, start, end, fix, rfd, id);
 
 		if (id.final_trunc)

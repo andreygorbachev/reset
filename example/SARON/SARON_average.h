@@ -23,6 +23,7 @@
 #pragma once
 
 #include <chrono>
+#include <ranges>
 #include <vector>
 #include <utility>
 
@@ -101,7 +102,11 @@ auto _SARON_1_week_average_start(
 
 	auto val = 1_dl;
 
+#if defined(__cpp_lib_ranges_zip) && __cpp_lib_ranges_zip >= 202110L
 	for (const auto& [start, end] : dates | std::views::pairwise)
+#else
+	for (const auto& [start, end] : std::views::zip(dates, dates | std::views::drop(1)))
+#endif
 		average_step_(val, start, end, fix, rfd);
 
 	const auto year_fraction = fin_calendar::fraction(schedule.get_period(), rfd.day_count);

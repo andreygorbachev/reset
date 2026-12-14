@@ -73,7 +73,7 @@ static auto make_fixings()
 		if (cal.is_business_day(d))
 			ts[d] = daily_rate;
 
-	return fixings{ move(ts), move(cal), 8u };
+	return fixings{ std::move(ts), std::move(cal), 8u };
 }
 
 

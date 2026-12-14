@@ -92,7 +92,11 @@
 	return std::async(std::launch::async, [&rfr, &rfr_detail, &indx, &indx_detail, label = std::move(indx_label)]() {
 		const auto& cal = rfr.get_calendar(); // we can assert that indx and rfr have the same calendar
 		const auto dates = cal.make_business_days_schedule(indx.get_time_series().get_period());
+#if defined(__cpp_lib_ranges_zip) && __cpp_lib_ranges_zip >= 202110L
 		for (const auto& [prev_dt, dt] : dates.get_dates() | std::views::pairwise)
+#else
+		for (const auto& [prev_dt, dt] : std::views::zip(dates.get_dates(), dates.get_dates() | std::views::drop(1)))
+#endif
 		{
 			const auto& observed = indx[dt];
 			assert(observed);

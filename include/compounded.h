@@ -23,6 +23,7 @@
 #pragma once
 
 #include <chrono>
+#include <ranges>
 #include <utility>
 #include <stdexcept>
 #include <vector>
@@ -85,7 +86,11 @@ namespace reset // maybe should be in a separate lib (as it uses resets, so one 
 
 		auto val = 1_dl;
 
+#if defined(__cpp_lib_ranges_zip) && __cpp_lib_ranges_zip >= 202110L
 		for (const auto& [start, end] : dates | std::views::pairwise)
+#else
+		for (const auto& [start, end] : std::views::zip(dates, dates | std::views::drop(1)))
+#endif
 			compounded_step_(val, start, end, fix, rfd);
 
 		const auto year_fraction = fin_calendar::fraction(

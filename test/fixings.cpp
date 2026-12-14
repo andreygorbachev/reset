@@ -61,7 +61,7 @@ namespace reset
 			}
 		};
 
-		const auto fix = fixings{ move(ts), move(c), 4u };
+		const auto fix = fixings{ std::move(ts), std::move(c), 4u };
 
 		const auto expected1 = time_series<optional<Percent>>{
 			days_period{ 2023y / January / 1d, 2023y / January / 1d }
@@ -87,7 +87,7 @@ namespace reset
 
 		auto c = calendar{ SaturdaySundayWeekend, schedule{ ts.get_period(), { 2023y / January / 2d } } };
 
-		const auto fix = fixings{ move(ts), move(c), 4u };
+		const auto fix = fixings{ std::move(ts), std::move(c), 4u };
 
 		EXPECT_TRUE(fix[2023y / January / 3d]);
 		EXPECT_EQ(Percent{ "3.4269" }, *fix[2023y / January / 3d]);
@@ -106,7 +106,7 @@ namespace reset
 
 		auto c = calendar{ SaturdaySundayWeekend, schedule{ ts.get_period(), { 2026y / April / 3d } } };
 
-		const auto fix = fixings{ move(ts), move(c), 2u };
+		const auto fix = fixings{ std::move(ts), std::move(c), 2u };
 
 		EXPECT_FALSE(fix.needs_fallback(2026y / April / 2d)); // fixing is available, so no need for a fallback
 		EXPECT_TRUE(fix.needs_fallback(2026y / April / 3d)); // fixing is not available (but expected), so fallback is needed
@@ -123,7 +123,7 @@ namespace reset
 
 		auto c = calendar{ SaturdaySundayWeekend, schedule{ ts.get_period(), { 2023y / January / 2d } } };
 
-		const auto fix = fixings{ move(ts), move(c), 4u };
+		const auto fix = fixings{ std::move(ts), std::move(c), 4u };
 
 		EXPECT_EQ(Percent{ "3.4269" }, fix.with_fallback(2023y / January / 3d));
 	}
@@ -141,7 +141,7 @@ namespace reset
 
 		auto c = calendar{ SaturdaySundayWeekend, schedule{ ts.get_period(), { 2026y / April / 3d } } };
 
-		const auto fix = fixings{ move(ts), move(c), 2u };
+		const auto fix = fixings{ std::move(ts), std::move(c), 2u };
 
 		EXPECT_EQ(Percent{ "3.4" }, fix.with_fallback(2026y / April / 3d)); // holiday, 1 day back
 		EXPECT_EQ(Percent{ "3.4" }, fix.with_fallback(2026y / April / 4d)); // Saturday, 2 days back
@@ -161,7 +161,7 @@ namespace reset
 
 		auto c = calendar{ SaturdaySundayWeekend, schedule{ ts.get_period(), {} } };
 
-		const auto fix = fixings{ move(ts), move(c), 2u };
+		const auto fix = fixings{ std::move(ts), std::move(c), 2u };
 
 		EXPECT_THROW(static_cast<void>(fix.with_fallback(2026y / April / 1d)), out_of_range);
 	}
@@ -173,7 +173,7 @@ namespace reset
 
 		auto c = calendar{ SaturdaySundayWeekend, schedule{ ts.get_period(), {} } };
 
-		const auto fix = fixings{ move(ts), move(c), 4u };
+		const auto fix = fixings{ std::move(ts), std::move(c), 4u };
 
 		EXPECT_EQ(2023y / January / 3d, fix.last_reset_year_month_day());
 	}
