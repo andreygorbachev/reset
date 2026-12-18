@@ -25,7 +25,11 @@
 #include <chrono>
 #include <string>
 #include <future>
+#if defined(__cpp_lib_syncstream) && __cpp_lib_syncstream >= 201803L
 #include <syncstream>
+#else
+#include <mutex>
+#endif
 #include <ios>
 #include <iomanip>
 #include <iostream>
@@ -40,6 +44,11 @@
 
 #include <calendar_algorithms.h>
 
+
+
+#if !(defined(__cpp_lib_syncstream) && __cpp_lib_syncstream >= 201803L)
+inline auto _cout_mutex = std::mutex{};
+#endif
 
 
 [[nodiscard]] inline auto make_compounded_index_from_start_check_task(
@@ -62,7 +71,12 @@
 
 			if (*observed != calculated)
 			{
+#if defined(__cpp_lib_syncstream) && __cpp_lib_syncstream >= 201803L
 				auto scout = std::osyncstream{ std::cout };
+#else
+				const auto lock = std::scoped_lock{ _cout_mutex };
+				auto& scout = std::cout;
+#endif
 				scout
 					<< std::fixed
 					<< std::setprecision(indx.get_decimal_places())
@@ -111,7 +125,12 @@
 
 			if (*observed != calculated)
 			{
+#if defined(__cpp_lib_syncstream) && __cpp_lib_syncstream >= 201803L
 				auto scout = std::osyncstream{ std::cout };
+#else
+				const auto lock = std::scoped_lock{ _cout_mutex };
+				auto& scout = std::cout;
+#endif
 				scout
 					<< std::fixed
 					<< std::setprecision(indx.get_decimal_places())
@@ -152,7 +171,12 @@ template<auto Average = reset::average, int ShiftDays = 0> // Average is a calla
 
 			if (*observed != calculated)
 			{
+#if defined(__cpp_lib_syncstream) && __cpp_lib_syncstream >= 201803L
 				auto scout = std::osyncstream{ std::cout };
+#else
+				const auto lock = std::scoped_lock{ _cout_mutex };
+				auto& scout = std::cout;
+#endif
 				scout
 					<< std::fixed
 					<< std::setprecision(avg.get_decimal_places())
