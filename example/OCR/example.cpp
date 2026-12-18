@@ -58,43 +58,11 @@ using namespace reset;
 // "OCR Compound Index and Realised NZONIA - Operating Principles and Methodology" (January 2026):
 // "Realised NZONIA is a backward-looking rate based on the OCR, compounded daily in arrears over the relevant period."
 // "A "New Zealand Business Day" is defined in the New Zealand Financial Markets Association (NZFMA) Business Day Guidance."
-// from the NZFMA "New Zealand Business Day (NZBD) - FAQs" (current as at 14 November 2025) -
-// https://www.nzfma.org/files/market-conventions/NZBD-FAQs---updated-14.11.2025.pdf:
-// "The NZBD Guidance will be effective from 6 October 2025." - from then "all locally observed provincial Anniversary Day public holidays,
-// including Wellington and Auckland" are good business days, while "no nationally observed public holiday will be good business day"
-// (so a New Zealand Business Day is a business day of Pacific/NewZealand)
-// before that, from https://www.nzfbf.co.nz/holidays: "where these public holidays occur on a standard business day (Monday to Friday),
-// NO reference rates are published. Exception - BKBM rates (NZ Bank Bills) are calculated and published on both Wellington and Auckland Anniversary Days"
-// the OCR Compound Index data (back to 17 March 1999, its base date) follows:
-// - Pacific/NewZealand up to 2020 (the index was first published on 1 December 2020, so earlier values were computed afterwards),
-// - Pacific/NewZealand and Wellington and Auckland Anniversary Days from 2021 to 2025,
-// - Pacific/NewZealand from 2026 (the first Anniversary Days after the NZBD Guidance)
-// (there is no OCR Compound Index or OCR in the data on any other weekday)
-static auto make_OCR_calendar(const year_month_day& asof) -> gregorian::calendar
+// the days on which the OCR Compound Index is published are Pacific/OCR (from the calendar project, where the sources are described;
+// its part before 2021 is still to be checked)
+static auto make_OCR_calendar(const year_month_day& asof) -> const gregorian::calendar&
 {
-	using gregorian::static_data::locate_calendar;
-
-	// Wellington and Auckland Anniversary Days on which the OCR Compound Index was not published
-	const auto not_published = gregorian::calendar{
-		gregorian::NoWeekend,
-		gregorian::schedule{
-			gregorian::util::days_period{ 1999y / March / 17d, asof },
-			{
-				2021y / January / 25d, // Wellington
-				2021y / February / 1d, // Auckland
-				2022y / January / 24d, // Wellington
-				2022y / January / 31d, // Auckland
-				2023y / January / 23d, // Wellington
-				2023y / January / 30d, // Auckland
-				2024y / January / 22d, // Wellington
-				2024y / January / 29d, // Auckland
-				2025y / January / 20d, // Wellington
-				2025y / January / 27d, // Auckland
-			}
-		}
-	};
-
-	return locate_calendar("Pacific/NewZealand", asof) | not_published;
+	return gregorian::static_data::locate_calendar("Pacific/OCR", asof);
 }
 
 
@@ -158,10 +126,11 @@ int main()
 		.day_count = actual_365_fixed<decimal128_t>{}
 	};
 
-	// "OCR Compound Index_i = OCR Compound Index_{i-1} x (1 + OCR_{i-1} x a_{i-1} / 365)", where
-	// "OCR Compound Index_{i-1} = The OCR Compound Index for the business day i-1, calculated on business day i-1, rounded to 12 decimal places" and
-	// "a_{i-1} = The number of calendar days for which OCR_{i-1} applies. This is equal to the number of calendar days between business day i and business day i-1"
-	// (e.g. the index for 10 December 2026 uses the OCR for 9 December 2026, 2.75, not the OCR for 10 December 2026, 3.00)
+	// "OCR Compound Index_i = OCR Compound Index_i-1 x (1 + OCR_i x a_i-1 / 365)", where
+	// "OCR Compound Index_i-1 = The OCR Compound Index for the business day i-1, calculated on business day i-1, rounded to 12 decimal places" and
+	// "a_i-1 = The number of calendar days for which OCR_i applies. This is equal to the number of calendar days between business day i and business day i-1"
+	// ToDo: the formula has OCR_i, but the data matches OCR_i-1, the OCR of business day i-1, which applies for a_i-1 days
+	// (e.g. the index for 10 December 2026 uses the OCR for 9 December 2026, 2.75, not the OCR for 10 December 2026, 3.00) - to be confirmed with NZFBF
 	// "The index will have a base of 100 as of 17 March 1999."
 	// "OCR Compound Index is rounded to 12 decimal places."
 	// (as each value is computed from the previous published value, the check below starts from the previous published value for each business day)
