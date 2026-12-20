@@ -84,6 +84,34 @@ static auto parse_csv_fixings_SOFR() -> RateFixings
 	);
 }
 
+static auto parse_csv_fixings_EFFR() -> RateFixings
+{
+	// from https://www.newyorkfed.org/markets/reference-rates/effr (the full history, downloaded on December 20, 2026 and saved as .csv)
+	// published on Federal Reserve Bank of New York business days ("publication of the EFFR and OBFR follows the Federal Reserve Bank of New York's Holiday Schedule"),
+	// so the fixings also test America/FRBNY (e.g. the EFFR was published on Good Friday, on Lincoln's Birthday and Election Day, on the Fridays before Saturday holidays,
+	// during Hurricane Sandy, on September 11-14, 2001 and on the national days of mourning in 2004, 2007, 2018 and 2025)
+	// as published, EFFR.csv also has a row for Sunday, July 20, 2003 (with the same values as Monday, July 21, 2003), which is not a business day,
+	// so these fixings are inconsistent with America/FRBNY and the constructor throws - a question to the New York Fed (rateproduction@ny.frb.org) about it was drafted on December 20, 2026
+	constexpr auto d = parser_detail{
+		.header_lines = 1u,
+		.from = 2000y / July / 3d,
+		.until = 2026y / December / 17d,
+		.date_format = "%m/%d/%Y",
+		.separator = ',',
+		.padder = nullopt,
+		.not_available = nullopt,
+		.skip_columns = 1u
+	};
+
+	return parse_csv_fixings<RateFixings>(
+		"EFFR.csv",
+		d,
+		"America/FRBNY",
+		2u
+	);
+}
+
+
 static auto parse_csv_fixings_SOFR_compounded_index() -> IndexFixings
 {
 	// from https://www.newyorkfed.org/markets/reference-rates/sofr-averages-and-index
@@ -338,7 +366,22 @@ int main()
 		<< compounded(SOFR, rfd, cd, rd).percent.get_value()
 		<< endl;
 
+	// no compounded index or averages are published for EFFR to compare against, so only show a fixing
+	const auto EFFR = parse_csv_fixings_EFFR();
+
+	const auto& EFFR_latest = EFFR[EFFR.get_time_series().get_period().get_until()];
+	assert(EFFR_latest);
+
+	cout
+		<< fixed
+		<< setprecision(EFFR.get_decimal_places())
+		<< "For "
+		<< EFFR.get_time_series().get_period().get_until()
+		<< " EFFR is "
+		<< EFFR_latest->get_value()
+		<< endl;
+
 	return 0;
 }
 
-// do we also need to cosider FedFunds?
+// OBFR (published with EFFR, also on America/FRBNY) could be added in the same way

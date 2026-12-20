@@ -25,5 +25,7 @@ Resets are expected to be setup once and read many times.
 
 [11] https://www.nzfbf.co.nz/benchmarks/ocr-compound-index
 
+[12] https://www.newyorkfed.org/markets/reference-rates/effr
+
 
 The format of the inputs should match the real world, so if SONIA is quoted as 3.3333 then this is how it should be entered (as a percentage, but internally for calculation purposes it would be converted to 0.033333). If RPI is quoted as 103.3, then this is how it should be entered.
