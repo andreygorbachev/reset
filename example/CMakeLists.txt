@@ -13,6 +13,7 @@ add_subdirectory(F-TIIE)
 add_subdirectory(ZARONIA)
 add_subdirectory(AONIA)
 add_subdirectory(OCR)
+add_subdirectory(CORRA)
 add_subdirectory(US-CPI)
 add_subdirectory(step_round)
 
@@ -27,6 +28,5 @@ add_subdirectory(step_round)
 # MYOR
 # KOFR
 # HUFONIA
-# CORRA
 # CZEONIA
 # ORR
