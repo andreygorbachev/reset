@@ -388,7 +388,6 @@ int main()
 	catch (const out_of_range& e)
 	{
 		cerr << "EFFR could not be loaded: " << e.what() << endl;
-		return 1;
 	}
 
 	return 0;
