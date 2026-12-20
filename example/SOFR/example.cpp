@@ -44,6 +44,7 @@
 #include <cassert>
 #include <optional>
 #include <string>
+#include <stdexcept>
 
 using namespace std;
 using namespace std::chrono;
@@ -367,19 +368,28 @@ int main()
 		<< endl;
 
 	// no compounded index or averages are published for EFFR to compare against, so only show a fixing
-	const auto EFFR = parse_csv_fixings_EFFR();
+	// temporary: catch the exception from the row for July 20, 2003 (see parse_csv_fixings_EFFR) - remove the try/catch once the New York Fed has answered
+	try
+	{
+		const auto EFFR = parse_csv_fixings_EFFR();
 
-	const auto& EFFR_latest = EFFR[EFFR.get_time_series().get_period().get_until()];
-	assert(EFFR_latest);
+		const auto& EFFR_latest = EFFR[EFFR.get_time_series().get_period().get_until()];
+		assert(EFFR_latest);
 
-	cout
-		<< fixed
-		<< setprecision(EFFR.get_decimal_places())
-		<< "For "
-		<< EFFR.get_time_series().get_period().get_until()
-		<< " EFFR is "
-		<< EFFR_latest->get_value()
-		<< endl;
+		cout
+			<< fixed
+			<< setprecision(EFFR.get_decimal_places())
+			<< "For "
+			<< EFFR.get_time_series().get_period().get_until()
+			<< " EFFR is "
+			<< EFFR_latest->get_value()
+			<< endl;
+	}
+	catch (const out_of_range& e)
+	{
+		cerr << "EFFR could not be loaded: " << e.what() << endl;
+		return 1;
+	}
 
 	return 0;
 }
