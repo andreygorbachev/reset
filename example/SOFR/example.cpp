@@ -392,5 +392,3 @@ int main()
 
 	return 0;
 }
-
-// OBFR (published with EFFR, also on America/FRBNY) could be added in the same way
