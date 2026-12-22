@@ -108,6 +108,9 @@ auto _parse_observation(
 	auto o = std::string{};
 	std::getline(fs, o);
 
+	if (o.empty() || o == "\r") // an empty last column (e.g. FRED's .csv files)
+		return std::nullopt;
+
 	if (o.starts_with(detail.separator))
 		return std::nullopt;
 

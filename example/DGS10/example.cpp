@@ -21,18 +21,9 @@
 // SOFTWARE.
 
 #include <parsers.h>
-#include <checkers.h>
 
 #include <scaled_value.h>
 #include <fixings.h>
-#include <index.h>
-
-#include <actual_365_fixed.h>
-
-#include <calendar.h>
-#include <static_data.h>
-
-#include <boost/decimal.hpp>
 
 #include <chrono>
 #include <iostream>
@@ -44,16 +35,58 @@
 using namespace std;
 using namespace std::chrono;
 
-using namespace boost::decimal;
-using namespace boost::decimal::literals;
-
-using namespace fin_calendar;
-
 using namespace reset;
+
+
+
+// not an RFR: the 10-year Treasury yield is used here only as a test of America/SIFMA
+static auto parse_csv_fixings_DGS10() -> RateFixings
+{
+	// from https://fred.stlouisfed.org/series/DGS10 (Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity, Quoted on an Investment Basis,
+	// from the Federal Reserve Board's H.15 release, based on the U.S. Treasury's daily yield curve; the full history, downloaded on December 22, 2026 as .csv),
+	// where a day without a value has an empty field
+	// a yield is published on the days the Treasury market trades, so the fixings test America/SIFMA (and not America/USA):
+	// e.g. no yield on the SIFMA full closes (Good Friday, Hurricane Sandy on October 30, 2012, the National Day of Mourning for President George H.W. Bush on December 5, 2018),
+	// but a yield on the SIFMA early closes (the Good Fridays with an Employment Situation release, e.g. April 3, 2015, the noon close on October 29, 2012)
+	// and on the federal holidays observed on a Friday when SIFMA does not close (e.g. June 18, 2021, December 31, 2021, November 10, 2023)
+	// (the history starts in 1962, but America/SIFMA starts at the beginning of Epoch)
+	constexpr auto d = parser_detail{
+		.header_lines = 1u,
+		.from = 2012y / January / 1d,
+		.until = 2026y / December / 18d,
+		.date_format = "%Y-%m-%d",
+		.separator = ',',
+		.padder = nullopt,
+		.not_available = nullopt,
+		.skip_columns = 0u
+	};
+
+	return parse_csv_fixings<RateFixings>(
+		"DGS10.csv",
+		d,
+		"America/SIFMA",
+		2u
+	);
+}
 
 
 
 int main()
 {
+	// parsing the fixings checks them against America/SIFMA (a yield on each business day and on no other day), otherwise it throws
+	const auto DGS10 = parse_csv_fixings_DGS10();
+
+	const auto& DGS10_latest = DGS10[DGS10.get_time_series().get_period().get_until()];
+	assert(DGS10_latest);
+
+	cout
+		<< fixed
+		<< setprecision(DGS10.get_decimal_places())
+		<< "For "
+		<< DGS10.get_time_series().get_period().get_until()
+		<< " the 10-year Treasury yield (DGS10) is "
+		<< DGS10_latest->get_value()
+		<< endl;
+
 	return 0;
 }
