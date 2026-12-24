@@ -25,6 +25,10 @@
 #include <fixings.h>
 
 #include <chrono>
+#include <iostream>
+#include <iomanip>
+#include <ios>
+#include <cassert>
 #include <optional>
 
 using namespace std;
@@ -63,7 +67,18 @@ int main()
 {
 	const auto TONA = parse_csv_fixings_TONA();
 
-	// according to BoJ they do not provide compounded index or compounded averages
+	// according to BoJ they do not provide compounded index or compounded averages, so only show a fixing
+	const auto& TONA_latest = TONA[TONA.get_time_series().get_period().get_until()];
+	assert(TONA_latest);
+
+	cout
+		<< fixed
+		<< setprecision(TONA.get_decimal_places())
+		<< "For "
+		<< TONA.get_time_series().get_period().get_until()
+		<< " TONA is "
+		<< TONA_latest->get_value()
+		<< endl;
 
 	return 0;
 }
