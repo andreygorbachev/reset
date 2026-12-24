@@ -28,6 +28,7 @@
 #include <index.h>
 
 #include <actual_365_fixed.h>
+#include <locate_calendar.h>
 
 #include <boost/decimal.hpp>
 
@@ -47,7 +48,6 @@ using namespace boost::decimal::literals;
 
 using namespace gregorian;
 using namespace gregorian::util;
-using namespace gregorian::static_data;
 
 using namespace fin_calendar;
 
@@ -73,7 +73,7 @@ static auto parse_csv_fixings_SONIA() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SONIA.csv",
 		d,
-		"Europe/London",
+		fin_calendar::static_data::locate_calendar("GBLO", d.until),
 		4u
 	);
 }
@@ -96,7 +96,7 @@ static auto parse_csv_fixings_SONIA_compounded_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"SONIA Compounded Index.csv",
 		d,
-		"Europe/London",
+		fin_calendar::static_data::locate_calendar("GBLO", d.until),
 		8u
 	);
 }
