@@ -20,12 +20,14 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "parser.h"
+#include <parsers.h>
 
 #include <fixings.h>
 
 #include <chrono>
+#include <optional>
 
+using namespace std;
 using namespace std::chrono;
 
 using namespace reset;
@@ -34,11 +36,23 @@ using namespace reset;
 
 static auto parse_csv_fixings_TONA() -> RateFixings
 {
-	// from https://www.stat-search.boj.or.jp/index_en.html
+	// from https://www.stat-search.boj.or.jp/index_en.html (series FM01'STRDCLUCON, the uncollateralized overnight call rate, average)
+	constexpr auto d = parser_detail{
+		.header_lines = 3u,
+		.from = 2011y / January / 1d, // FM01.csv goes back to 5 January 1998, but Asia/Tokyo (so Asia/BOJ) starts in 2011 for now
+		.until = 2026y / May / 18d,
+		.date_format = "%Y/%m/%d",
+		.separator = ',',
+		.padder = nullopt,
+		.not_available = "NA",
+		.skip_columns = 0u
+	};
+
+	// TONA is published on the Bank of Japan's business days (Asia/BOJ), so parsing checks the calendar
 	return parse_csv_fixings<RateFixings>(
 		"FM01.csv",
-		1998y / January / 5d,
-		2026y / May / 18d,
+		d,
+		"Asia/BOJ",
 		3u
 	);
 }

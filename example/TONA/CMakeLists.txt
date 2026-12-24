@@ -4,10 +4,10 @@ configure_file(data/FM01.csv FM01.csv COPYONLY)
 
 add_executable(${PROJECT_NAME}
   example.cpp
-  parser.h
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
+  reset_example_util
   reset
   calendar_static-data
 )
