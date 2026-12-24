@@ -23,7 +23,6 @@ add_subdirectory(step_round)
 # SORA
 # THOR
 # NOWA
-# SWESTR
 # DESTR
 # WIRON
 # RUONA
