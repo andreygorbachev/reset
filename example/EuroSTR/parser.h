@@ -24,7 +24,7 @@
 
 #include <scaled_value.h>
 
-#include <locate_calendar.h>
+#include <fin_calendar/static_data.h>
 
 #include <period.h>
 

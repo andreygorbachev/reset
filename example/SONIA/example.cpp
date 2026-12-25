@@ -28,7 +28,7 @@
 #include <index.h>
 
 #include <actual_365_fixed.h>
-#include <locate_calendar.h>
+#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
