@@ -32,8 +32,9 @@
 
 #include <actual_360.h>
 
-#include <static_data.h>
 #include <calendar.h>
+
+#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -54,7 +55,6 @@ using namespace boost::decimal::literals;
 
 using namespace gregorian;
 using namespace gregorian::util;
-using namespace gregorian::static_data;
 
 using namespace fin_calendar;
 
@@ -89,10 +89,10 @@ static auto parse_csv_fixings_EFFR() -> RateFixings
 {
 	// from https://www.newyorkfed.org/markets/reference-rates/effr (the full history, downloaded on December 20, 2026 and saved as .csv)
 	// published on Federal Reserve Bank of New York business days ("publication of the EFFR and OBFR follows the Federal Reserve Bank of New York's Holiday Schedule"),
-	// so the fixings also test America/FRBNY (e.g. the EFFR was published on Good Friday, on Lincoln's Birthday and Election Day, on the Fridays before Saturday holidays,
+	// so the fixings also test NYFD (e.g. the EFFR was published on Good Friday, on Lincoln's Birthday and Election Day, on the Fridays before Saturday holidays,
 	// during Hurricane Sandy, on September 11-14, 2001 and on the national days of mourning in 2004, 2007, 2018 and 2025)
 	// as published, EFFR.csv also has a row for Sunday, July 20, 2003 (with the same values as Monday, July 21, 2003), which is not a business day,
-	// so these fixings are inconsistent with America/FRBNY and the constructor throws - a question to the New York Fed (rateproduction@ny.frb.org) about it was drafted on December 20, 2026
+	// so these fixings are inconsistent with NYFD and the constructor throws - a question to the New York Fed (rateproduction@ny.frb.org) about it was drafted on December 20, 2026
 	constexpr auto d = parser_detail{
 		.header_lines = 1u,
 		.from = 2000y / July / 3d,
@@ -107,7 +107,7 @@ static auto parse_csv_fixings_EFFR() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"EFFR.csv",
 		d,
-		"America/FRBNY",
+		fin_calendar::static_data::locate_calendar("NYFD", d.until),
 		2u
 	);
 }
@@ -299,7 +299,7 @@ int main()
 		<< average(SOFR, rfd, date, _180dd).percent.get_value()
 		<< endl;
 
-	const auto& SIFMA_calendar = locate_calendar("America/SIFMA", date);
+	const auto& SIFMA_calendar = fin_calendar::static_data::locate_calendar("USGS", date);
 
 	// look for inconsistencies in the data
 
@@ -352,7 +352,7 @@ int main()
 		.round = 5u + 2u // as we deal with fractions, rather than rates
 	};
 	const/*expr*/ auto cd = compounded_detail{
-		.calendar = gregorian::static_data::locate_calendar("America/SIFMA", rd.start)
+		.calendar = fin_calendar::static_data::locate_calendar("USGS", rd.start)
 	};
 	cout
 		<< fixed

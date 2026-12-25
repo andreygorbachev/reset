@@ -16,6 +16,7 @@ add_executable(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME} PRIVATE
   reset
   calendar_static-data
+  fin-calendar_static-data
   GTest::gtest_main
 )
 

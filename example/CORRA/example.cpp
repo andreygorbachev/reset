@@ -28,6 +28,7 @@
 #include <index.h>
 
 #include <actual_365_fixed.h>
+#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -53,9 +54,9 @@ using namespace reset;
 // CORRA (Canadian Overnight Repo Rate Average) is administered by the Bank of Canada - from
 // https://www.bankofcanada.ca/rates/interest-rates/corra/corra-methodology/ ("Methodology for calculating CORRA", publication schedule):
 // "CORRA is published each day that Schedule I banks under the Bank Act (Canada) are open for business in Toronto, Ontario, Canada"
-// (CORRA follows the banks and does not set its own days, as SOFR does: these are the days of America/IIAC, the recommended closings
+// (CORRA follows the banks and does not set its own days, as SOFR does: these are the days of CATO, the recommended closings
 // of the domestic bond and money markets, which the Bank of Canada holiday schedule follows as well;
-// the weekdays without CORRA since June 12, 2020 are exactly the America/IIAC holidays)
+// the weekdays without CORRA since June 12, 2020 are exactly the CATO holidays)
 // the Bank of Canada took over the calculation and publication of CORRA from Refinitiv on June 15, 2020 (the first rate it published was for June 12, 2020,
 // also the base date of the CORRA Compounded Index); CORRA published by Refinitiv (and earlier Thomson Reuters) from 1997 used a different methodology
 // and is ignored here, so this example starts on June 12, 2020
@@ -79,7 +80,7 @@ static auto parse_csv_fixings_CORRA() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"CORRA.csv",
 		d,
-		"America/IIAC",
+		fin_calendar::static_data::locate_calendar("CATO", d.until),
 		4u
 	);
 }
@@ -103,7 +104,7 @@ static auto parse_csv_fixings_CORRA_compounded_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"CORRA_Compounded_Index.csv",
 		d,
-		"America/IIAC",
+		fin_calendar::static_data::locate_calendar("CATO", d.until),
 		8u
 	);
 }

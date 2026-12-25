@@ -25,7 +25,7 @@
 #include <scaled_value.h>
 #include <fixings.h>
 
-#include <static_data.h>
+#include <fin_calendar/static_data.h>
 
 #include <period.h>
 
@@ -111,8 +111,8 @@ inline auto parse_csv_fixings(
 
 	return reset::fixings{
 		std::move(ts),
-		gregorian::static_data::locate_calendar(
-			"America/ANBIMA",
+		fin_calendar::static_data::locate_calendar(
+			"BRBD",
 			std::chrono::year{ 2014 } / std::chrono::March / std::chrono::day{ 21u }
 		),
 		2u

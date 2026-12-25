@@ -31,6 +31,7 @@
 #include <preceding.h>
 #include <modified_preceding.h>
 #include <actual_360.h>
+#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -56,7 +57,7 @@ using namespace reset;
 
 // SWESTR (Swedish krona Short Term Rate) is administered by the Riksbank - from "Framework for the transaction-based reference rate SWESTR" (June 2025,
 // https://www.riksbank.se/globalassets/media/statistik/swestr/250605/framework-for-the-transaction-based-reference-rate-swestr.pdf):
-// SWESTR is published on every banking day ("Business day: Day on which the RIX payment system is open for transactions"), which is Europe/Riksbank;
+// SWESTR is published on every banking day ("Business day: Day on which the RIX payment system is open for transactions"), which is SEST;
 // SWESTR is dated by the day of the transactions and published on the following banking day,
 // while its average rates and index are dated by the day they are published (their value date is the publication date)
 // SWESTR started on September 1, 2021 (the first value that can be used as a reference rate), so the index and the averages start on that day
@@ -79,7 +80,7 @@ static auto parse_csv_fixings_SWESTR() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SWESTR_2026-12-24_16_1.csv",
 		d,
-		"Europe/Riksbank",
+		fin_calendar::static_data::locate_calendar("SEST", d.until),
 		3u
 	);
 }
@@ -88,7 +89,7 @@ static auto parse_csv_fixings_SWESTR() -> RateFixings
 // (https://www.riksbank.se/globalassets/media/statistik/swestr/skattning-proxy/dataserie---historiska-skattningar-av-swestr.xlsx, the page updated on 05/06/2025,
 // retrieved on December 24, 2026, saved as CSV): "This data series gives an indication of what SWESTR would have been if the transaction-based reference rate
 // had been developed during this period" (calculated as SWESTR is, but from a transaction dataset "recreated retrospectively", so without the same quality checks);
-// it is only parsed here, to test Europe/Riksbank for the years before SWESTR (its dates are exactly the Riksbank's banking days), not used for the index or the averages
+// it is only parsed here, to test SEST for the years before SWESTR (its dates are exactly the Riksbank's banking days), not used for the index or the averages
 static auto parse_csv_fixings_SWESTR_historical_estimates() -> RateFixings
 {
 	constexpr auto d = parser_detail{
@@ -105,7 +106,7 @@ static auto parse_csv_fixings_SWESTR_historical_estimates() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"dataserie---historiska-skattningar-av-swestr.csv",
 		d,
-		"Europe/Riksbank",
+		fin_calendar::static_data::locate_calendar("SEST", d.until),
 		3u
 	);
 }
@@ -131,7 +132,7 @@ static auto _parse_csv_fixings_SWESTR_averages(const std::chrono::year_month_day
 	return parse_csv_fixings<Fixings>(
 		"SWESTR_2026-12-24_16_2.csv",
 		d,
-		"Europe/Riksbank",
+		fin_calendar::static_data::locate_calendar("SEST", d.until),
 		decimal_places
 	);
 }
@@ -171,7 +172,7 @@ static auto parse_csv_fixings_SWESTR_6_month_average() -> RateFixings
 int main()
 {
 	const auto SWESTR = parse_csv_fixings_SWESTR();
-	const auto SWESTR_historical_estimates = parse_csv_fixings_SWESTR_historical_estimates(); // parsing checks Europe/Riksbank from 2016
+	const auto SWESTR_historical_estimates = parse_csv_fixings_SWESTR_historical_estimates(); // parsing checks SEST from 2016
 	// how can we "add" these 2 together? (as for EuroSTR and its pre-EuroSTR)
 
 	const auto last_estimate_date = 2021y / August / 31d;

@@ -32,9 +32,10 @@
 #include <modified_preceding.h>
 #include <actual_365_fixed.h>
 
-#include <static_data.h>
 #include <calendar.h>
 #include <schedule.h>
+
+#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -54,7 +55,6 @@ using namespace boost::decimal::literals;
 
 using namespace gregorian;
 using namespace gregorian::util;
-using namespace gregorian::static_data;
 
 using namespace fin_calendar;
 
@@ -82,7 +82,7 @@ static auto parse_csv_fixings_ZARONIA() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SARB-benchmark-data.csv",
 		d,
-		"Africa/Johannesburg",
+		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
 		3u
 	);
 }
@@ -97,7 +97,7 @@ static auto parse_csv_fixings_ZARONIA_compounded_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		"Africa/Johannesburg",
+		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
 		12u
 	);
 }
@@ -114,7 +114,7 @@ static auto parse_csv_fixings_ZARONIA_1_week_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		"Africa/Johannesburg",
+		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
 		5u
 	);
 }
@@ -128,7 +128,7 @@ static auto parse_csv_fixings_ZARONIA_1_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		"Africa/Johannesburg",
+		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
 		5u
 	);
 }
@@ -142,7 +142,7 @@ static auto parse_csv_fixings_ZARONIA_3_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		"Africa/Johannesburg",
+		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
 		5u
 	);
 }
@@ -156,7 +156,7 @@ static auto parse_csv_fixings_ZARONIA_6_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		"Africa/Johannesburg",
+		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
 		5u
 	);
 }
@@ -170,7 +170,7 @@ static auto parse_csv_fixings_ZARONIA_9_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		"Africa/Johannesburg",
+		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
 		5u
 	);
 }
@@ -184,7 +184,7 @@ static auto parse_csv_fixings_ZARONIA_12_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		"Africa/Johannesburg",
+		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
 		5u
 	);
 }

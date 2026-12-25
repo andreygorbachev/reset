@@ -23,7 +23,7 @@
 #include <chrono>
 #include <cmath>
 
-#include <static_data.h>
+#include <fin_calendar/static_data.h>
 
 #include <day_count.h>
 #include <actual_365_fixed.h>
@@ -41,7 +41,6 @@ using namespace boost::decimal;
 using namespace boost::decimal::literals;
 using namespace fin_calendar;
 using namespace gregorian;
-using namespace gregorian::static_data;
 
 
 namespace reset
@@ -63,7 +62,7 @@ namespace reset
 
 	TEST(compound_annualized, interest)
 	{
-		const auto& c = locate_calendar("America/ANBIMA", 2025y / January / 1d);
+		const auto& c = fin_calendar::static_data::locate_calendar("BRBD", 2025y / January / 1d);
 
 		const auto r = compound_annualized{ 6.0 };
 
@@ -79,7 +78,7 @@ namespace reset
 
 	TEST(accrued, accrued)
 	{
-		const auto& c = locate_calendar("America/ANBIMA", 2023y / January / 1d);
+		const auto& c = fin_calendar::static_data::locate_calendar("BRBD", 2023y / January / 1d);
 
 		const auto a1 = accrued<decimal128_t>{ simple_annualized{ 5_dl } };
 		const auto dc1 = actual_365_fixed<decimal128_t>{};
