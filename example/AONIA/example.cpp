@@ -30,7 +30,7 @@
 #include <actual_365_fixed.h>
 
 #include <calendar.h>
-#include <static_data.h>
+#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -59,16 +59,14 @@ using namespace reset;
 // (this aligns with the definition of Settlement Day in the RITS Regulations)."
 // "No Cash Rate will be published by the Cash Rate Administrator for those days on which the Cash Market is closed."
 // (so a day is a holiday only if banks are closed in both Sydney and Melbourne - this is & of calendars, as & and | of calendars work on holidays;
-// banks are closed in Sydney on NSW public holidays and on the NSW Bank Holiday, which is not a public holiday, so it has its own calendar,
-// while in Melbourne banks are closed on Victorian public holidays only)
+// banks are closed in Sydney on NSW public holidays and on the NSW Bank Holiday, which is not a public holiday (AUSY),
+// while in Melbourne banks are closed on Victorian public holidays only (AUME))
 // (so the AONIA data only checks the days when both Sydney and Melbourne are closed, not the days when only one of them is)
 static auto make_AONIA_calendar(const year_month_day& asof) -> gregorian::calendar
 {
-	using gregorian::static_data::locate_calendar;
+	using fin_calendar::static_data::locate_calendar;
 
-	return
-		(locate_calendar("Australia/Sydney", asof) | locate_calendar("Australia/NSWBankHoliday", asof)) &
-		locate_calendar("Australia/Melbourne", asof);
+	return locate_calendar("AUSY", asof) & locate_calendar("AUME", asof);
 }
 
 
@@ -139,9 +137,9 @@ static auto parse_csv_fixings_AONIA_total_return_index(
 // (so, as for AONIA in F1, SOFIA is dated by the day it applies to)
 static auto make_SOFIA_calendar(const year_month_day& asof) -> gregorian::calendar
 {
-	using gregorian::static_data::locate_calendar;
+	using fin_calendar::static_data::locate_calendar;
 
-	return locate_calendar("Australia/Sydney", asof) | locate_calendar("Australia/NSWBankHoliday", asof);
+	return locate_calendar("AUSY", asof);
 }
 
 // from the SOFIA beta spreadsheet (sofia-beta-version.xlsx on the page above, 4 January 2022 to 10 September 2026), saved as CSV
