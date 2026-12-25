@@ -31,6 +31,7 @@
 #include <average.h>
 
 #include <actual_360.h>
+#include <fin_calendar/static_data.h>
 
 #include <calendar_algorithms.h>
 
@@ -73,7 +74,7 @@ static auto parse_csv_fixings_SARON() -> RateFixings // parsers should probably 
 	return parse_csv_fixings<RateFixings>(
 		"hsrron.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		6u
 	);
 }
@@ -96,7 +97,7 @@ static auto parse_csv_fixings_current_rate() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"hsrron.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		6u
 	);
 }
@@ -117,7 +118,7 @@ static auto parse_csv_fixings_SAION() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"hsrron.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		6u
 	);
 }
@@ -138,7 +139,7 @@ static auto parse_csv_fixings_current_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"hsrron.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		6u
 	);
 }
@@ -159,7 +160,7 @@ static auto parse_csv_fixings_SARON_1_week_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"h_sar1wc_delayed.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		4u
 	);
 }
@@ -180,7 +181,7 @@ static auto parse_csv_fixings_SARON_1_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"h_sar1mc_delayed.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		4u
 	);
 }
@@ -201,7 +202,7 @@ static auto parse_csv_fixings_SARON_2_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"h_sar2mc_delayed.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		4u
 	);
 }
@@ -222,7 +223,7 @@ static auto parse_csv_fixings_SARON_3_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"h_sar3mc_delayed.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		4u
 	);
 }
@@ -243,7 +244,7 @@ static auto parse_csv_fixings_SARON_6_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"h_sar6mc_delayed.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		4u
 	);
 }
@@ -264,7 +265,7 @@ static auto parse_csv_fixings_SARON_9_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"h_sar9mc_delayed.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		4u
 	);
 }
@@ -285,7 +286,7 @@ static auto parse_csv_fixings_SARON_12_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"h_sar12mc_delayed.csv",
 		d,
-		"Europe/Zurich",
+		fin_calendar::static_data::locate_calendar("CHZU", d.until),
 		4u
 	);
 }
