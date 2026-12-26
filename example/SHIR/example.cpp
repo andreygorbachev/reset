@@ -24,6 +24,8 @@
 
 #include <fixings.h>
 
+#include <fin_calendar/static_data.h>
+
 #include <chrono>
 #include <optional>
 
@@ -58,7 +60,7 @@ static auto parse_csv_fixings_SHIR() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"BR.csv",
 		d,
-		"Asia/SHIR",
+		fin_calendar::static_data::locate_calendar("ILS-SHIR", d.until),
 		2u // not sure if that is correct
 	);
 }
