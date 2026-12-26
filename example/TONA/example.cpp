@@ -24,8 +24,6 @@
 
 #include <fixings.h>
 
-#include <fin_calendar/static_data.h>
-
 #include <chrono>
 #include <iostream>
 #include <iomanip>
@@ -58,7 +56,7 @@ static auto parse_csv_fixings_TONA() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"FM01.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("JPTO", d.until),
+		"JPTO",
 		3u
 	);
 }

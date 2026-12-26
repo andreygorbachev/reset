@@ -31,7 +31,6 @@
 #include <preceding.h>
 #include <modified_preceding.h>
 #include <actual_360.h>
-#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -80,7 +79,7 @@ static auto parse_csv_fixings_SWESTR() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SWESTR_2026-12-24_16_1.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("SEST", d.until),
+		"SEST",
 		3u
 	);
 }
@@ -106,7 +105,7 @@ static auto parse_csv_fixings_SWESTR_historical_estimates() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"dataserie---historiska-skattningar-av-swestr.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("SEST", d.until),
+		"SEST",
 		3u
 	);
 }
@@ -132,7 +131,7 @@ static auto _parse_csv_fixings_SWESTR_averages(const std::chrono::year_month_day
 	return parse_csv_fixings<Fixings>(
 		"SWESTR_2026-12-24_16_2.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("SEST", d.until),
+		"SEST",
 		decimal_places
 	);
 }

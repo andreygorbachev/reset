@@ -35,8 +35,6 @@
 #include <calendar.h>
 #include <schedule.h>
 
-#include <fin_calendar/static_data.h>
-
 #include <boost/decimal.hpp>
 
 #include <chrono>
@@ -82,7 +80,7 @@ static auto parse_csv_fixings_ZARONIA() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SARB-benchmark-data.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
+		"ZAJO",
 		3u
 	);
 }
@@ -97,7 +95,7 @@ static auto parse_csv_fixings_ZARONIA_compounded_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
+		"ZAJO",
 		12u
 	);
 }
@@ -114,7 +112,7 @@ static auto parse_csv_fixings_ZARONIA_1_week_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
+		"ZAJO",
 		5u
 	);
 }
@@ -128,7 +126,7 @@ static auto parse_csv_fixings_ZARONIA_1_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
+		"ZAJO",
 		5u
 	);
 }
@@ -142,7 +140,7 @@ static auto parse_csv_fixings_ZARONIA_3_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
+		"ZAJO",
 		5u
 	);
 }
@@ -156,7 +154,7 @@ static auto parse_csv_fixings_ZARONIA_6_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
+		"ZAJO",
 		5u
 	);
 }
@@ -170,7 +168,7 @@ static auto parse_csv_fixings_ZARONIA_9_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
+		"ZAJO",
 		5u
 	);
 }
@@ -184,7 +182,7 @@ static auto parse_csv_fixings_ZARONIA_12_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"ZARONIA-Period-Averages-and-Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("ZAJO", d.until),
+		"ZAJO",
 		5u
 	);
 }

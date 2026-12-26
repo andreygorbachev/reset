@@ -30,7 +30,6 @@
 
 #include <modified_preceding.h>
 #include <actual_365_fixed.h>
-#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -78,7 +77,7 @@ static auto parse_csv_fixings_PolSTR() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"PolSTR.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("PLWA", d.until),
+		"PLWA",
 		3u
 	);
 }
@@ -92,7 +91,7 @@ static auto parse_csv_fixings_PolSTR_compounded_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"PolSTR.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("PLWA", d.until),
+		"PLWA",
 		8u
 	);
 }
@@ -107,7 +106,7 @@ static auto parse_csv_fixings_PolSTR_1_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"PolSTR.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("PLWA", d.until),
+		"PLWA",
 		5u
 	);
 }
@@ -122,7 +121,7 @@ static auto parse_csv_fixings_PolSTR_3_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"PolSTR.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("PLWA", d.until),
+		"PLWA",
 		5u
 	);
 }
@@ -137,7 +136,7 @@ static auto parse_csv_fixings_PolSTR_6_month_compounded() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"PolSTR.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("PLWA", d.until),
+		"PLWA",
 		5u
 	);
 }

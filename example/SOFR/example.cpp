@@ -80,7 +80,7 @@ static auto parse_csv_fixings_SOFR() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SOFR.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
+		"US/SOFR",
 		2u
 	);
 }
@@ -107,7 +107,7 @@ static auto parse_csv_fixings_EFFR() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"EFFR.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("NYFD", d.until),
+		"NYFD",
 		2u
 	);
 }
@@ -131,7 +131,7 @@ static auto parse_csv_fixings_SOFR_compounded_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"SOFR Compounded Index.csv", // also includes averages, so maybe needs a better name
 		d,
-		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
+		"US/SOFR",
 		8u
 	);
 }
@@ -152,7 +152,7 @@ static auto parse_csv_fixings_SOFR_30_day_average() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SOFR Compounded Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
+		"US/SOFR",
 		5u
 	);
 }
@@ -173,7 +173,7 @@ static auto parse_csv_fixings_SOFR_90_day_average() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SOFR Compounded Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
+		"US/SOFR",
 		5u
 	);
 }
@@ -194,7 +194,7 @@ static auto parse_csv_fixings_SOFR_180_day_average() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SOFR Compounded Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
+		"US/SOFR",
 		5u
 	);
 }

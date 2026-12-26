@@ -28,7 +28,6 @@
 #include <index.h>
 
 #include <actual_365_fixed.h>
-#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -80,7 +79,7 @@ static auto parse_csv_fixings_CORRA() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"CORRA.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("CATO", d.until),
+		"CATO",
 		4u
 	);
 }
@@ -104,7 +103,7 @@ static auto parse_csv_fixings_CORRA_compounded_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"CORRA_Compounded_Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("CATO", d.until),
+		"CATO",
 		8u
 	);
 }

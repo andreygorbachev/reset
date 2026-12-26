@@ -28,7 +28,6 @@
 #include <index.h>
 
 #include <actual_365_fixed.h>
-#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -73,7 +72,7 @@ static auto parse_csv_fixings_SONIA() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SONIA.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("GBLO", d.until),
+		"GBLO",
 		4u
 	);
 }
@@ -96,7 +95,7 @@ static auto parse_csv_fixings_SONIA_compounded_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"SONIA Compounded Index.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("GBLO", d.until),
+		"GBLO",
 		8u
 	);
 }

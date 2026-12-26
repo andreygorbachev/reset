@@ -25,8 +25,6 @@
 #include <scaled_value.h>
 #include <fixings.h>
 
-#include <fin_calendar/static_data.h>
-
 #include <chrono>
 #include <iostream>
 #include <iomanip>
@@ -66,7 +64,7 @@ static auto parse_csv_fixings_DGS10() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"DGS10.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("USGS", d.until),
+		"USGS",
 		2u
 	);
 }

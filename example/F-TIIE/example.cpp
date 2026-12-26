@@ -36,8 +36,6 @@
 #include <schedule.h>
 #include <calendar.h>
 
-#include <fin_calendar/static_data.h>
-
 #include <boost/decimal.hpp>
 
 #include <chrono>
@@ -85,7 +83,7 @@ static auto parse_csv_fixings_FTIIE() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"CF101.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("MXMC", d.until),
+		"MXMC",
 		2u
 	);
 }
@@ -100,7 +98,7 @@ static auto parse_csv_fixings_TIIE_fallback_28_day() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"CF101.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("MXMC", d.until),
+		"MXMC",
 		4u
 	);
 }
@@ -115,7 +113,7 @@ static auto parse_csv_fixings_TIIE_fallback_91_day() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"CF101.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("MXMC", d.until),
+		"MXMC",
 		4u
 	);
 }
@@ -130,7 +128,7 @@ static auto parse_csv_fixings_TIIE_fallback_182_day() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"CF101.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("MXMC", d.until),
+		"MXMC",
 		4u
 	);
 }
@@ -190,7 +188,7 @@ static auto parse_csv_fixings_FTIIE_compounded_in_advance_28_day() -> RateFixing
 	return parse_csv_fixings<RateFixings>(
 		"CF101.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("MXMC", d.until),
+		"MXMC",
 		4u
 	);
 }
@@ -205,7 +203,7 @@ static auto parse_csv_fixings_FTIIE_compounded_in_advance_91_day() -> RateFixing
 	return parse_csv_fixings<RateFixings>(
 		"CF101.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("MXMC", d.until),
+		"MXMC",
 		4u
 	);
 }
@@ -220,7 +218,7 @@ static auto parse_csv_fixings_FTIIE_compounded_in_advance_182_day() -> RateFixin
 	return parse_csv_fixings<RateFixings>(
 		"CF101.csv",
 		d,
-		fin_calendar::static_data::locate_calendar("MXMC", d.until),
+		"MXMC",
 		4u
 	);
 }
