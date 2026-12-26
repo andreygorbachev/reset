@@ -22,7 +22,7 @@
 
 #pragma once
 
-#include <static_data.h>
+#include <fin_calendar/static_data.h>
 
 #include <calendar.h>
 #include <schedule.h>
@@ -60,7 +60,7 @@ template<typename Fixings>
 [[nodiscard]] auto parse_csv_fixings(
 	const std::filesystem::path& fileName,
 	const parser_detail& detail,
-	std::string_view calendar_name, // empty calendar will be created if this string is empty
+	std::string_view calendar_name, // a name from fin_calendar/static_data.h (e.g. "GBLO"), an empty calendar will be created if this string is empty
 	const typename Fixings::decimal_places decimal_places
 ) -> Fixings;
 
@@ -212,7 +212,7 @@ template<typename Fixings>
 {
 	auto calendar =
 		!calendar_name.empty() ?
-		gregorian::static_data::locate_calendar(calendar_name, detail.until) : // a copy of the calendar from static_data
+		fin_calendar::static_data::locate_calendar(calendar_name, detail.until) : // a copy of the calendar from static_data
 		_make_empty_calendar(detail);
 
 	return parse_csv_fixings<Fixings>(

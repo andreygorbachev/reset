@@ -34,7 +34,6 @@ using namespace std::chrono;
 
 using namespace gregorian;
 using namespace gregorian::util;
-using namespace gregorian::static_data;
 
 using namespace fin_calendar;
 
