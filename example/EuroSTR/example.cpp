@@ -20,7 +20,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "parser.h"
+#include <parsers.h>
 #include <checkers.h>
 
 #include <scaled_value.h>
@@ -41,6 +41,7 @@
 #include <iomanip>
 #include <ios>
 #include <cassert>
+#include <optional>
 #include <string>
 
 using namespace std;
@@ -55,14 +56,32 @@ using namespace reset;
 
 
 
+// all the files have the same format (the dates and the observations are in quotes)
+static constexpr auto make_parser_detail(
+	const year_month_day& from,
+	const year_month_day& until,
+	const unsigned int skip_columns // including the "TIME PERIOD" column
+) -> parser_detail
+{
+	return parser_detail{
+		.header_lines = 1u,
+		.from = from,
+		.until = until,
+		.date_format = "\"%Y-%m-%d\"",
+		.separator = ',',
+		.padder = '"',
+		.not_available = nullopt,
+		.skip_columns = skip_columns
+	};
+}
+
 static auto parse_csv_fixings_EuroSTR() -> RateFixings
 {
 	// from https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_short-term_rate/html/index.en.html
 	return parse_csv_fixings<RateFixings>(
 		"Euro short-term rate.csv",
-		1u,
-		2019y / October / 1d,
-		2026y / April / 23d,
+		make_parser_detail(2019y / October / 1d, 2026y / April / 23d, 1u),
+		"EUTA",
 		3u
 	);
 }
@@ -72,9 +91,8 @@ static auto parse_csv_fixings_PreEuroSTR() -> RateFixings
 	// from https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_short-term_rate/html/index.en.html
 	return parse_csv_fixings<RateFixings>(
 		"Pre-Euro short-term rate.csv",
-		1u,
-		2017y / March / 15d,
-		2019y / September / 30d,
+		make_parser_detail(2017y / March / 15d, 2019y / September / 30d, 1u),
+		"EUTA",
 		3u
 	);
 }
@@ -84,9 +102,8 @@ static auto parse_csv_fixings_EuroSTR_compounded_index() -> IndexFixings
 	// from https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_short-term_rate/html/index.en.html
 	return parse_csv_fixings<IndexFixings>(
 		"Compounded euro-short term rates and index.csv",
-		1u,
-		2019y / October / 1d,
-		2026y / April / 24d,
+		make_parser_detail(2019y / October / 1d, 2026y / April / 24d, 1u),
+		"EUTA",
 		8u
 	);
 }
@@ -95,9 +112,8 @@ static auto parse_csv_fixings_EuroSTR_1_week_compounded() -> RateFixings
 {
 	return parse_csv_fixings<RateFixings>(
 		"Compounded euro-short term rates and index.csv",
-		2u,
-		2019y / October / 8d,
-		2026y / April / 24d,
+		make_parser_detail(2019y / October / 8d, 2026y / April / 24d, 2u),
+		"EUTA",
 		5u
 	);
 }
@@ -106,9 +122,8 @@ static auto parse_csv_fixings_EuroSTR_1_month_compounded() -> RateFixings
 {
 	return parse_csv_fixings<RateFixings>(
 		"Compounded euro-short term rates and index.csv",
-		3u,
-		2019y / November / 1d,
-		2026y / April / 24d,
+		make_parser_detail(2019y / November / 1d, 2026y / April / 24d, 3u),
+		"EUTA",
 		5u
 	);
 }
@@ -117,9 +132,8 @@ static auto parse_csv_fixings_EuroSTR_3_month_compounded() -> RateFixings
 {
 	return parse_csv_fixings<RateFixings>(
 		"Compounded euro-short term rates and index.csv",
-		4u,
-		2020y / January / 2d,
-		2026y / April / 24d,
+		make_parser_detail(2020y / January / 2d, 2026y / April / 24d, 4u),
+		"EUTA",
 		5u
 	);
 }
@@ -128,9 +142,8 @@ static auto parse_csv_fixings_EuroSTR_6_month_compounded() -> RateFixings
 {
 	return parse_csv_fixings<RateFixings>(
 		"Compounded euro-short term rates and index.csv",
-		5u,
-		2020y / April / 1d,
-		2026y / April / 24d,
+		make_parser_detail(2020y / April / 1d, 2026y / April / 24d, 5u),
+		"EUTA",
 		5u
 	);
 }
@@ -139,9 +152,8 @@ static auto parse_csv_fixings_EuroSTR_12_month_compounded() -> RateFixings
 {
 	return parse_csv_fixings<RateFixings>(
 		"Compounded euro-short term rates and index.csv",
-		6u,
-		2020y / October / 1d,
-		2026y / April / 24d,
+		make_parser_detail(2020y / October / 1d, 2026y / April / 24d, 6u),
+		"EUTA",
 		5u
 	);
 }

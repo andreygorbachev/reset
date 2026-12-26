@@ -29,10 +29,6 @@
 
 #include <actual_365_fixed.h>
 
-#include <calendar.h>
-
-#include <fin_calendar/static_data.h>
-
 #include <boost/decimal.hpp>
 
 #include <chrono>
@@ -61,11 +57,6 @@ using namespace reset;
 // "A "New Zealand Business Day" is defined in the New Zealand Financial Markets Association (NZFMA) Business Day Guidance."
 // the days on which the OCR Compound Index is published are NZ/OCR (from the fin-calendar project, where the sources are described;
 // its part before 2021 is still to be checked)
-static auto make_OCR_calendar(const year_month_day& asof) -> const gregorian::calendar&
-{
-	return fin_calendar::static_data::locate_calendar("NZ/OCR", asof);
-}
-
 
 // from https://www.nzfma.org/nzdata/nz-ocr-compound-index - the 24-hour delayed OCR Compound Index file
 // (https://www.nzdata.org/NZOCRCompoundIndex/NZOCRCompoundIndex.xlsx, 17 March 1999 to 17 December 2026), saved as CSV
@@ -92,7 +83,7 @@ static auto parse_csv_fixings_OCR() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"NZOCRCompoundIndex.csv",
 		d,
-		make_OCR_calendar(d.until),
+		"NZ/OCR",
 		2u
 	);
 }
@@ -111,7 +102,7 @@ static auto parse_csv_fixings_OCR_compound_index(
 	return parse_csv_fixings<IndexFixings>(
 		"NZOCRCompoundIndex.csv",
 		d,
-		make_OCR_calendar(d.until),
+		"NZ/OCR",
 		12u
 	);
 }

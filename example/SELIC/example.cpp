@@ -50,6 +50,9 @@ using namespace reset;
 static auto parse_csv_fixings_SELIC() -> RateFixings
 {
 	// from https://api.bcb.gov.br/dados/serie/bcdata.sgs.1178/dados?formato=csv&dataInicial=01/07/2000&dataFinal=dd/mm/yyyy
+	// ToDo: is the same data published in a format which the shared parser (parsers.h) can read, so this example does not need a parser of its own?
+	// this file has decimal commas, and the shared parser needs decimal points (for SWESTR the Riksbank's download link has an option for that)
+	// (the API also has formato=json, to be checked if it has decimal points; since March 26, 2025 a query is limited to 10 years, so this period needs 2 of them)
 	return parse_csv_fixings(
 		"SELIC Effective.csv",
 		2000y / July / 1d,
