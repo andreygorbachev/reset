@@ -30,7 +30,8 @@
 #include <actual_365_fixed.h>
 
 #include <calendar.h>
-#include <static_data.h>
+
+#include <fin_calendar/static_data.h>
 
 #include <boost/decimal.hpp>
 
@@ -58,11 +59,11 @@ using namespace reset;
 // "OCR Compound Index and Realised NZONIA - Operating Principles and Methodology" (January 2026):
 // "Realised NZONIA is a backward-looking rate based on the OCR, compounded daily in arrears over the relevant period."
 // "A "New Zealand Business Day" is defined in the New Zealand Financial Markets Association (NZFMA) Business Day Guidance."
-// the days on which the OCR Compound Index is published are Pacific/OCR (from the calendar project, where the sources are described;
+// the days on which the OCR Compound Index is published are NZ/OCR (from the fin-calendar project, where the sources are described;
 // its part before 2021 is still to be checked)
 static auto make_OCR_calendar(const year_month_day& asof) -> const gregorian::calendar&
 {
-	return gregorian::static_data::locate_calendar("Pacific/OCR", asof);
+	return fin_calendar::static_data::locate_calendar("NZ/OCR", asof);
 }
 
 
