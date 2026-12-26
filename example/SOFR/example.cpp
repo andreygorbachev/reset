@@ -80,7 +80,7 @@ static auto parse_csv_fixings_SOFR() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SOFR.csv",
 		d,
-		"America/SOFR",
+		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
 		2u
 	);
 }
@@ -131,7 +131,7 @@ static auto parse_csv_fixings_SOFR_compounded_index() -> IndexFixings
 	return parse_csv_fixings<IndexFixings>(
 		"SOFR Compounded Index.csv", // also includes averages, so maybe needs a better name
 		d,
-		"America/SOFR",
+		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
 		8u
 	);
 }
@@ -152,7 +152,7 @@ static auto parse_csv_fixings_SOFR_30_day_average() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SOFR Compounded Index.csv",
 		d,
-		"America/SOFR",
+		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
 		5u
 	);
 }
@@ -173,7 +173,7 @@ static auto parse_csv_fixings_SOFR_90_day_average() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SOFR Compounded Index.csv",
 		d,
-		"America/SOFR",
+		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
 		5u
 	);
 }
@@ -194,7 +194,7 @@ static auto parse_csv_fixings_SOFR_180_day_average() -> RateFixings
 	return parse_csv_fixings<RateFixings>(
 		"SOFR Compounded Index.csv",
 		d,
-		"America/SOFR",
+		fin_calendar::static_data::locate_calendar("US/SOFR", d.until),
 		5u
 	);
 }
@@ -344,15 +344,22 @@ int main()
 	SOFR_90_day_average_task.get();
 	SOFR_180_day_average_task.get();
 
-	// interesting case around Good Friday
+	// interesting case around Good Friday (April 3, 2026)
+	// SOFR was not published for it, but it is a U.S. Government Securities Business Day (SIFMA recommended only an early close), so the same formula has two results:
+	// - on the days when SOFR is published there is one step of 4 days from Thursday to Monday (this is how the New York Fed compounds the index)
+	// - on the U.S. Government Securities Business Days (this is how the ISDA definitions compound) there is one more step on Friday, with Thursday's rate as a fallback
+	// (the compounded index is rounded to 8 decimal places, so the rate from it can still differ from the first one in the last digits)
 	constexpr auto rd = rate_detail{
 		.start = 2026y / March / 30d,
 		.end = 2026y / April / 10d,
 		.day_count = actual_360<decimal128_t>{},
 		.round = 5u + 2u // as we deal with fractions, rather than rates
 	};
-	const/*expr*/ auto cd = compounded_detail{
-		.calendar = fin_calendar::static_data::locate_calendar("USGS", rd.start)
+	const/*expr*/ auto cd_publication = compounded_detail{
+		.calendar = SOFR.get_calendar()
+	};
+	const/*expr*/ auto cd_USGS = compounded_detail{
+		.calendar = fin_calendar::static_data::locate_calendar("USGS", rd.end) // as known at the end, so with any closure announced during the period
 	};
 	cout
 		<< fixed
@@ -363,8 +370,10 @@ int main()
 		<< rd.end
 		<< " from compounded index is "
 		<< compounded(SOFR_compounded_index, rd).percent.get_value()
-		<< " and the \"long formula\" rate over the same period is "
-		<< compounded(SOFR, rfd, cd, rd).percent.get_value()
+		<< ", the \"long formula\" rate over the same period on SOFR publication days is "
+		<< compounded(SOFR, rfd, cd_publication, rd).percent.get_value()
+		<< " and on U.S. Government Securities Business Days is "
+		<< compounded(SOFR, rfd, cd_USGS, rd).percent.get_value()
 		<< endl;
 
 	// no compounded index or averages are published for EFFR to compare against, so only show a fixing
