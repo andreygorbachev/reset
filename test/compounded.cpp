@@ -51,7 +51,7 @@ using namespace reset;
 namespace reset
 {
 
-	TEST(compounded, compounded1)
+	TEST(compounded, compounded_1)
 	{
 		// Create a tiny SOFR-like RateFixings around Good Friday 2026
 		// Period: 2026-04-02 .. 2026-04-06
@@ -80,7 +80,7 @@ namespace reset
 		EXPECT_EQ(Percent{ "1.80" }, result.percent);
 	}
 
-	TEST(compounded, compounded2)
+	TEST(compounded, compounded_2)
 	{
 		// Create a tiny SONIA-like IndexFixings around a single weekend
 		// Period: 2026-04-02 .. 2026-04-06

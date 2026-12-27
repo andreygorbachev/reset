@@ -34,12 +34,12 @@ using namespace boost::decimal::literals;
 namespace reset
 {
 
-	TEST(resets_math, round_dp1)
+	TEST(resets_math, round_dp_1)
 	{
 		EXPECT_EQ(1.01, round_dp(1.011111, 2u));
 	}
 
-	TEST(resets_math, round_dp2)
+	TEST(resets_math, round_dp_2)
 	{
 		// from
 		// "Compounded €STR average rates and index"
@@ -52,12 +52,12 @@ namespace reset
 		EXPECT_EQ(4_dl, round_dp(3.5_dl, 0u));
 	}
 
-	TEST(resets_math, trunc_dp1)
+	TEST(resets_math, trunc_dp_1)
 	{
 		EXPECT_EQ(1.01, trunc_dp(1.011111, 2u));
 	}
 
-	TEST(resets_math, trunc_dp2)
+	TEST(resets_math, trunc_dp_2)
 	{
 		EXPECT_EQ(1.01_dl, trunc_dp(1.011111_dl, 2u));
 	}

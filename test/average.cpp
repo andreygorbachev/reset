@@ -30,7 +30,7 @@ using namespace std;
 namespace reset
 {
 
-	TEST(average, average1)
+	TEST(average, average_1)
 	{
 		// from "Statement Regarding Publication of SOFR Averages and a SOFR Index"
 	}

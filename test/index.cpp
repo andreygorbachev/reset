@@ -52,7 +52,7 @@ using namespace gregorian::util;
 namespace reset
 {
 
-	TEST(index, index1)
+	TEST(index, index_1)
 	{
 		// from "Statement Regarding Publication of SOFR Averages and a SOFR Index"
 
@@ -76,19 +76,19 @@ namespace reset
 //		EXPECT_EQ(Value{ 1.00034365_dl }, index(fix, rfd, 2018y / April / 9d, id));
 	}
 
-	TEST(index, index2)
+	TEST(index, index_2)
 	{
 		// test the step rounding - maybe SONIA?
 	}
 
-	TEST(index, index3)
+	TEST(index, index_3)
 	{
 		// test the factor rounding
 	}
 
 	// tests for "brazi" and trunc?
 
-	TEST(index, index4)
+	TEST(index, index_4)
 	{
 		const auto fix = make_SOFR_fixings();
 
@@ -100,7 +100,7 @@ namespace reset
 	}
 
 
-	TEST(index, index5)
+	TEST(index, index_5)
 	{
 		// asking for an index on a non-business day
 		// (for example F-TIIE compounded index in "Formula for non-business days")

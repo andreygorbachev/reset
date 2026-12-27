@@ -34,14 +34,14 @@ using namespace boost::decimal::literals;
 namespace reset
 { // _dl?
 
-	TEST(scaled_value, constructor1)
+	TEST(scaled_value, constructor_1)
 	{
 		const auto sv = Percent{ "3" };
 		// also test "wrong" strings I guess (or do we just rely on cpp_dec_float_50 to do so)
 		EXPECT_EQ(Percent{ "3" }, sv);
 	}
 
-	TEST(scaled_value, constructor2)
+	TEST(scaled_value, constructor_2)
 	{
 		const auto sv = Percent{ 0.03_dl }; // 3%
 		EXPECT_EQ(Percent{ "3" }, sv);

@@ -116,7 +116,7 @@ namespace reset
 		// test outside calendar
 	}
 
-	TEST(fixings, with_fallback1)
+	TEST(fixings, with_fallback_1)
 	{
 		auto ts = time_series<optional<Percent>>{ days_period{ 2023y / January / 1d, 2023y / January / 3d } };
 		ts[2023y / January / 3d] = Percent{ "3.4269" };
@@ -128,7 +128,7 @@ namespace reset
 		EXPECT_EQ(Percent{ "3.4269" }, fix.with_fallback(2023y / January / 3d));
 	}
 
-	TEST(fixings, with_fallback2)
+	TEST(fixings, with_fallback_2)
 	{
 		// test actual move when we ask for a non-business day (do we need to distinguish between non-business day and missing reset?)
 
@@ -148,7 +148,7 @@ namespace reset
 		EXPECT_EQ(Percent{ "3.4" }, fix.with_fallback(2026y / April / 5d)); // Sunday, 3 days back
 	}
 
-	TEST(fixings, with_fallback3)
+	TEST(fixings, with_fallback_3)
 	{
 		// test move before the start of fixings (is that possible?)
 
