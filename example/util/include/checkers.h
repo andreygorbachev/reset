@@ -42,7 +42,8 @@
 #include <index.h>
 #include <average.h>
 
-#include <calendar_algorithms.h>
+#include <business_day.h>
+#include <business_days.h>
 
 
 
@@ -166,7 +167,7 @@ template<auto Average = reset::average, int ShiftDays = 0> // Average is a calla
 			const auto& observed = avg[dt];
 			assert(observed);
 
-			const auto dt_shifted = gregorian::shift_business_days(dt, std::chrono::days{ ShiftDays }, cal); // other indices might have a different convention for RRF date vs avg date
+			const std::chrono::year_month_day dt_shifted = gregorian::business_day{ dt, &cal } + gregorian::business_days{ ShiftDays }; // other indices might have a different convention for RRF date vs avg date
 			const auto calculated = Average(rfr, rfr_detail, dt_shifted, avg_detail).percent;
 
 			if (*observed != calculated)

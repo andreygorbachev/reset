@@ -41,7 +41,8 @@
 #include <day_count.h>
 
 #include <calendar.h>
-#include <calendar_algorithms.h>
+#include <business_day.h>
+#include <business_days.h>
 #include <period.h>
 
 #include "SARON_calendar_algorithms.h"
@@ -150,7 +151,7 @@ inline auto _SARON_average_start(
 
 	const auto candidates = cal.make_business_days_schedule(
 		gregorian::util::days_period{
-			gregorian::shift_business_days(date, std::chrono::days{ -3 }, cal),
+			gregorian::business_day{ date, &cal } - gregorian::business_days{ 3 },
 			date
 		}
 	); // -3/0 were chosen empirically
@@ -205,7 +206,7 @@ inline auto _SARON_1_week_average_start(
 
 	const auto candidates = cal.make_business_days_schedule(
 		gregorian::util::days_period{
-			gregorian::shift_business_days(date, std::chrono::days{ -3 }, cal),
+			gregorian::business_day{ date, &cal } - gregorian::business_days{ 3 },
 			date
 		}
 	); // -3/0 were chosen empirically

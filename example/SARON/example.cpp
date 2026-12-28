@@ -32,7 +32,8 @@
 
 #include <actual_360.h>
 
-#include <calendar_algorithms.h>
+#include <business_day.h>
+#include <business_days.h>
 
 #include <boost/decimal.hpp>
 
@@ -406,7 +407,7 @@ int main()
 		<< index(current_rate, rfd, date, id).get_value()
 		<< endl;
 
-	const auto avg_date = shift_business_days(date, days{ 1 }, SARON_calendar); // need to think about what date is used in the files - should we use end_date?
+	const year_month_day avg_date = business_day{ date, &SARON_calendar } + business_days{ 1 }; // need to think about what date is used in the files - should we use end_date?
 
 	const auto& _1w_cmp = SARON_1_week_compounded[date];
 	assert(_1w_cmp);

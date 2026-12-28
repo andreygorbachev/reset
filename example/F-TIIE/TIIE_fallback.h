@@ -27,7 +27,8 @@
 
 #include <boost/decimal.hpp>
 
-#include <calendar_algorithms.h>
+#include <business_day.h>
+#include <business_days.h>
 
 #include <fixings.h>
 #include <reset_math.h>
@@ -39,15 +40,14 @@
 [[nodiscard]] inline auto fallback( // is this important enough to move to the main library?
 	const reset::RateFixings& fix,
 	const reset::RateFixings& target_rate_fix,
-	const std::chrono::year_month_day& d, // do we assume it is always a good business day?
+	const std::chrono::year_month_day& d, // has to be a business day (or should this be a business_day?)
 	const boost::decimal::decimal128_t& tenor
 ) -> reset::Percent // should it return reset::rate?
 {
 	using namespace boost::decimal::literals;
 
-	const auto& calendar = fix.get_calendar();
-	const auto prev = gregorian::shift_business_days(d, std::chrono::days{ -1 }, calendar);
-	const auto prevprev = gregorian::shift_business_days(prev, std::chrono::days{ -1 }, calendar);
+	const auto prev = gregorian::business_day{ d, &fix.get_calendar() } - gregorian::business_days{ 1 };
+	const auto prevprev = prev - gregorian::business_days{ 1 };
 
 	const auto& _fixing = fix[prevprev];
 	assert(_fixing);
