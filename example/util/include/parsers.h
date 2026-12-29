@@ -33,6 +33,7 @@
 #include <chrono>
 #include <istream>
 #include <fstream>
+#include <sstream>
 #include <stdexcept>
 #include <utility>
 #include <cassert>
@@ -54,6 +55,8 @@ struct parser_detail // should it be called metadata?
 	std::optional<char> padder; // the character that pads observation columns in the file
 	std::optional<std::string_view> not_available; // the string that indicates that the observation is not available
 	unsigned int skip_columns = 0u; // how many columns to skip after the date column to get to the required observation column
+	unsigned int skip_columns_before_date = 0u; // how many columns to skip at the beginning of the line to get to the date column
+	std::string_view line_prefix = {}; // only the lines which start with it are parsed (e.g. when a file has several series one after another)
 };
 
 template<typename Fixings>
@@ -141,20 +144,25 @@ auto _parse_csv_fixings_storage(
 
 	const auto period = gregorian::util::days_period{ detail.from, detail.until };
 
-	while (!fs.eof())
+	auto line = std::string{};
+	while (std::getline(fs, line))
 	{
-		const auto ymd = _parse_date(fs, detail);
+		if (!line.starts_with(detail.line_prefix))
+			continue;
+
+		auto ls = std::istringstream{ line };
+
+		for (auto i = 0u; i < detail.skip_columns_before_date; ++i)
+			ls.ignore(INT_MAX, detail.separator);
+
+		const auto ymd = _parse_date(ls, detail);
 
 		if (period.contains(ymd))
 		{
 			for (auto i = 0u; i < detail.skip_columns; ++i)
-				fs.ignore(INT_MAX, detail.separator);
+				ls.ignore(INT_MAX, detail.separator);
 
-			result[ymd] = _parse_observation<Fixings>(fs, detail);
-		}
-		else
-		{
-			fs.ignore(INT_MAX, '\n');
+			result[ymd] = _parse_observation<Fixings>(ls, detail);
 		}
 	}
 

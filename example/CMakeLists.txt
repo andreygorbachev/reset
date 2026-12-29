@@ -16,13 +16,13 @@ add_subdirectory(AONIA)
 add_subdirectory(OCR)
 add_subdirectory(CORRA)
 add_subdirectory(SweSTR)
+add_subdirectory(Nowa)
 add_subdirectory(US-CPI)
 add_subdirectory(step_round)
 
 # ToDo:
 # SORA
 # THOR
-# NOWA
 # DESTR
 # WIRON
 # RUONA
