@@ -143,9 +143,8 @@ inline auto _SARON_average_start(
 	// Above is part of EoM convention, which we should factor out
 	// (not sure if it should sit with business_day_convention or with term, as it is a combination of both)
 
-	const auto date = fin_calendar::make_business_day(
+	const auto date = fin_calendar::modified_preceding{}.adjust(
 		reset::retreat(ymd, term),
-		fin_calendar::modified_preceding{},
 		cal
 	);
 
@@ -165,9 +164,8 @@ inline auto _SARON_average_start(
 				end_date_unadjusted.year() / end_date_unadjusted.month(),
 				cal
 			) :
-			fin_calendar::make_business_day(
+			fin_calendar::modified_following{}.adjust(
 				end_date_unadjusted,
-				fin_calendar::modified_following{},
 				cal
 			);
 
@@ -198,9 +196,8 @@ inline auto _SARON_1_week_average_start(
 	const gregorian::calendar& cal
 ) -> std::chrono::year_month_day // please note multiple return points
 {
-	const auto date = fin_calendar::make_business_day(
+	const auto date = fin_calendar::preceding{}.adjust(
 		reset::retreat(ymd, term),
-		fin_calendar::preceding{},
 		cal
 	);
 
@@ -215,7 +212,7 @@ inline auto _SARON_1_week_average_start(
 	for (const auto& can : candidates.get_dates())
 	{
 		const auto end_date_unadjusted = reset::advance(can, term);
-		const auto end_date = fin_calendar::make_business_day(end_date_unadjusted, fin_calendar::following{}, cal);
+		const auto end_date = fin_calendar::following{}.adjust(end_date_unadjusted, cal);
 
 		if (end_date == ymd)
 			starts.push_back(can);
