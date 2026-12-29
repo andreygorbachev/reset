@@ -77,7 +77,7 @@ namespace reset
 
 		// implement in terms of compounded?
 
-		const auto average_start = fin_calendar::make_business_day(
+		const auto average_start = fin_calendar::adjust(
 			retreat(ymd, detail.term),
 			detail.business_day_convention,
 			fix.get_calendar()

@@ -53,7 +53,7 @@
 {
 	const auto& cal = fix.get_calendar();
 
-	const auto end = fin_calendar::make_business_day(
+	const auto end = fin_calendar::adjust(
 		reset::advance(ymd, detail.term),
 		detail.business_day_convention,
 		cal
