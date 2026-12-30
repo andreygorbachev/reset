@@ -40,7 +40,7 @@
 [[nodiscard]] inline auto fallback( // is this important enough to move to the main library?
 	const reset::RateFixings& fix,
 	const reset::RateFixings& target_rate_fix,
-	const std::chrono::year_month_day& d, // has to be a business day (or should this be a business_day?)
+	const std::chrono::year_month_day& d, // has to be a business day
 	const boost::decimal::decimal128_t& tenor
 ) -> reset::Percent // should it return reset::rate?
 {

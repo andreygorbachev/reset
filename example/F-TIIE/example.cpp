@@ -322,7 +322,7 @@ int main()
 		<< endl;
 
 	const auto& _91d_indx = FTIIE_compounded_in_advance_91_day[date];
-	assert(_28d_indx);
+	assert(_91d_indx);
 
 	cout
 		<< fixed
