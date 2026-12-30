@@ -64,7 +64,9 @@
 	return reset::compounded(
 		fix,
 		rfd,
-		reset::compounded_detail{ .calendar = cal },
+		reset::compounded_detail{
+			.calendar = cal
+		},
 		reset::rate_detail{
 			.start = gregorian::business_day{ ymd, &cal } - observation_shift,
 			.end = gregorian::business_day{ end, &cal } - observation_shift,
