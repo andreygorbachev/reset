@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [ "main" ]
 
+# every Configure CMake step makes warnings errors (CMAKE_COMPILE_WARNING_AS_ERROR, /WX with MSVC and -Werror with GCC and Clang),
+# at each compiler's default warning level, so a build with a warning fails here (but not for people who use these projects as dependencies)
 env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
   BUILD_TYPE: Release
@@ -25,7 +27,7 @@ jobs:
       # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
       # (Visual Studio is a multi-configuration generator, so the configuration is chosen by --config and -C below instead,
       # and passing CMAKE_BUILD_TYPE here gives a warning that it was not used)
-      run: cmake -B ${{github.workspace}}/build
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_COMPILE_WARNING_AS_ERROR=On
 
     - name: Build
       # Build your program with the given configuration
@@ -50,7 +52,7 @@ jobs:
     - name: Configure CMake
       # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
       # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_COMPILE_WARNING_AS_ERROR=On
 
     - name: Build
       # Build your program with the given configuration
@@ -75,7 +77,7 @@ jobs:
       # (-fno-var-tracking-assignments avoids a GCC note for very large functions when building with -g, as in calendar;
       # sanitizer reports still have file and line numbers)
       run: >
-        cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_COMPILE_WARNING_AS_ERROR=On
         "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -fno-var-tracking-assignments"
 
     - name: Build
@@ -110,7 +112,7 @@ jobs:
     - name: Configure CMake
       # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
       # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_COMPILE_WARNING_AS_ERROR=On
 
     - name: Build
       # Build your program with the given configuration
