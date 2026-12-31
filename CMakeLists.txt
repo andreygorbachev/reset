@@ -20,7 +20,7 @@ FetchContent_Declare(
 # how can we use just day-count and not the rest of fin-calendar?
 FetchContent_Declare(
   fin-calendar
-  GIT_REPOSITORY https://github.com/andreygorbachev/fin_calendar.git
+  GIT_REPOSITORY https://github.com/andreygorbachev/fin-calendar.git
   GIT_TAG        main
 )
 
